@@ -1,0 +1,1966 @@
+/* Linear V2 — Swarm Studio (Cobalt + Blossom + Semantic Data) */
+
+@font-face {
+  font-family: 'Geist';
+  src: url('assets/fonts/Geist-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('assets/fonts/Geist-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('assets/fonts/Geist-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('assets/fonts/GeistMono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('assets/fonts/GeistMono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* Cobalt Ramp (Linear V2 §4) */
+  --lin-bg: #070b16;
+  --lin-code-bg: #050811;
+  --lin-deep: #04070e;
+
+  --lin-panel-top: #141e33;
+  --lin-station-top: #131c30;
+  --lin-modal-top: #121b2e;
+  --lin-card-top: #16213a;
+  --lin-card-bot: #111a2d;
+  --lin-panel-bot: #0b101c;
+  --lin-well: #0c111e;
+  --lin-station-bot: #0f1726;
+  --lin-surface-2: #141f37;
+  --lin-chat: #1b2742;
+  --lin-circle: #2a3a5e;
+
+  --lin-border-strong: #36486f;
+  --lin-border-pill: #2c3c5e;
+  --lin-border-inner: #283755;
+  --lin-border: #222f4c;
+  --lin-divider: #1c2740;
+  --lin-glint: rgba(210, 226, 255, 0.18);
+
+  --lin-text: #e9edf6;
+  --lin-text-bright: #edf0f7;
+  --lin-pill-text: #d3dae8;
+  --lin-text-sec: #c8d1e3;
+  --lin-title: #b8c2d6;
+  --lin-code-hi: #99a5bd;
+  --lin-text-dim: #8995b0;
+  --lin-placeholder: #6a748e;
+  --lin-code: #6d7894;
+  --lin-ghost: #5b6580;
+
+  /* Blossom Accent (4 slots ONLY) */
+  --lin-blossom: #f0a8c2;
+  --lin-blossom-text: #152848;
+  --lin-blossom-glow: rgba(240, 168, 194, 0.30);
+
+  /* Semantic Data Hues (data marks & status chips ONLY) */
+  --sem-red: #f25f5c;
+  --sem-red-bg: rgba(242, 95, 92, 0.14);
+  --sem-red-bd: rgba(242, 95, 92, 0.42);
+
+  --sem-cyan: #38bdf8;
+  --sem-cyan-bg: rgba(56, 189, 248, 0.13);
+  --sem-cyan-bd: rgba(56, 189, 248, 0.40);
+
+  --sem-purple: #a78bfa;
+  --sem-purple-bg: rgba(167, 139, 250, 0.14);
+  --sem-purple-bd: rgba(167, 139, 250, 0.42);
+
+  --sem-amber: #fbbf24;
+  --sem-amber-bg: rgba(251, 191, 36, 0.14);
+  --sem-amber-bd: rgba(251, 191, 36, 0.40);
+
+  --sem-green: #34d399;
+  --sem-green-bg: rgba(52, 211, 153, 0.13);
+  --sem-green-bd: rgba(52, 211, 153, 0.40);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--lin-deep);
+  color: var(--lin-text);
+  font-family: 'Geist', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: 'Geist Mono', monospace;
+}
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--lin-bg);
+}
+
+/* Global subtle radial vignette (never uses `transparent` keyword) */
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: radial-gradient(
+    ellipse 74% 72% at 50% 50%,
+    rgba(7, 11, 22, 0) 48%,
+    rgba(3, 5, 11, 0.68) 100%
+  );
+}
+
+/* =========================================================================
+   SCENE LAYERS
+   ========================================================================= */
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   BACKGROUND LIVE-TYPING CODE TEXTURE (Depth Layer)
+   ========================================================================= */
+.bg-code-layer {
+  position: absolute;
+  inset: -80px;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: 'Geist Mono', monospace;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--lin-code);
+  white-space: pre;
+  user-select: none;
+}
+.bg-code-col {
+  position: absolute;
+  top: 64px;
+  width: 560px;
+}
+.bg-code-col.far {
+  filter: blur(4.2px);
+  opacity: 0.34;
+}
+.bg-code-col.mid {
+  filter: blur(1.6px);
+  opacity: 0.24;
+}
+.code-kw {
+  color: var(--lin-code-hi);
+}
+.code-cursor {
+  color: var(--lin-blossom);
+  font-weight: 500;
+}
+
+/* =========================================================================
+   ACT 1 · ISOMETRIC BLUEPRINT DISPATCH (0.00s – 4.50s)
+   ========================================================================= */
+#scene-iso {
+  background: radial-gradient(
+    circle 980px at 50% 46%,
+    #0c1427 0%,
+    #070b16 58%,
+    #050811 100%
+  );
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+}
+
+#iso-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 920px;
+  margin-left: -800px;
+  margin-top: -460px;
+  transform-style: preserve-3d;
+}
+
+/* Raked matte cobalt workbench surface */
+.workbench-plate {
+  position: absolute;
+  inset: 16px 24px 128px 24px;
+  background: linear-gradient(163deg, #0d1527 0%, #090f1d 60%, #060a14 100%);
+  border: 1px solid var(--lin-border);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 50px 120px rgba(0, 0, 0, 0.72);
+}
+
+.workbench-header {
+  position: absolute;
+  top: 22px;
+  left: 30px;
+  right: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lin-placeholder);
+  border-bottom: 1px solid var(--lin-divider);
+  padding-bottom: 14px;
+}
+
+.workbench-header .wb-right {
+  display: flex;
+  gap: 24px;
+  color: var(--lin-text-dim);
+}
+
+/* SVG Wiring Rails on Workbench */
+#iso-rails-svg {
+  position: absolute;
+  inset: 0;
+  width: 1600px;
+  height: 920px;
+  overflow: visible;
+}
+
+.rail-base {
+  fill: none;
+  stroke: #222f4c;
+  stroke-width: 1.5;
+}
+.rail-active {
+  fill: none;
+  stroke: #36486f;
+  stroke-width: 1.8;
+  opacity: 0;
+}
+.rail-pulse {
+  fill: none;
+  stroke: var(--lin-blossom);
+  stroke-width: 3;
+  stroke-linecap: butt;
+  filter: drop-shadow(0 0 8px rgba(240, 168, 194, 0.65));
+  opacity: 0;
+}
+.rail-junction {
+  fill: #131c30;
+  stroke: #36486f;
+  stroke-width: 1.5;
+}
+
+/* Center Raw Footage Blueprint (Sharp Radius-0 Terminal Schematic) */
+.source-blueprint {
+  position: absolute;
+  left: 50%;
+  top: 406px;
+  width: 448px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, var(--lin-station-top) 0%, var(--lin-station-bot) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 24px 64px rgba(0, 0, 0, 0.64);
+}
+
+.bp-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--lin-border-inner);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lin-text-dim);
+}
+.bp-tag {
+  padding: 2px 7px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  color: var(--lin-pill-text);
+  font-size: 10px;
+}
+
+.bp-body {
+  padding: 18px 18px 16px 18px;
+}
+.bp-filename {
+  font-family: 'Geist Mono', monospace;
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--lin-text);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.bp-duration {
+  font-size: 15px;
+  color: var(--lin-code-hi);
+}
+.bp-meta {
+  margin-top: 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--lin-placeholder);
+}
+.bp-wave-wrap {
+  margin-top: 14px;
+  height: 44px;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-divider);
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+}
+
+/* Four Agent Nodes on Workbench (Radius-0 Schematic Terminals) */
+.iso-node {
+  position: absolute;
+  width: 316px;
+  background: linear-gradient(180deg, var(--lin-station-top) 0%, var(--lin-station-bot) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 20px 50px rgba(0, 0, 0, 0.56);
+}
+.iso-node.tl { left: 96px; top: 148px; }
+.iso-node.tr { right: 96px; top: 148px; }
+.iso-node.bl { left: 96px; top: 536px; }
+.iso-node.br { right: 96px; top: 536px; }
+
+.iso-node-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--lin-border-inner);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lin-text-dim);
+}
+.iso-node-status {
+  padding: 2px 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  background: var(--lin-surface-2);
+  color: var(--lin-placeholder);
+  border: 1px solid var(--lin-border-pill);
+}
+.iso-node-status.active {
+  background: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+  border-color: var(--lin-blossom);
+  font-weight: 500;
+}
+.iso-node-body {
+  padding: 14px 14px 15px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.iso-node-name {
+  font-family: 'Geist Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--lin-text);
+}
+.iso-node-role {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--lin-code-hi);
+}
+.iso-node-sub {
+  padding: 8px 14px;
+  border-top: 1px solid var(--lin-divider);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: var(--lin-placeholder);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Dispatch Command Input Bar (Product Chrome — rounded 16px) */
+#dispatch-bar-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 680px;
+  z-index: 20;
+}
+
+#dispatch-input {
+  height: 74px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--lin-card-top) 0%, var(--lin-card-bot) 100%);
+  border: 1px solid var(--lin-border-pill);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 28px 70px rgba(0, 0, 0, 0.72);
+  padding: 0 16px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.input-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.input-prompt-icon {
+  font-family: 'Geist Mono', monospace;
+  font-size: 15px;
+  color: var(--lin-placeholder);
+  letter-spacing: 0.02em;
+}
+
+.input-field-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+#dispatch-placeholder {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--lin-placeholder);
+  white-space: nowrap;
+}
+
+#dispatch-typed {
+  font-family: 'Geist Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--lin-text);
+  white-space: pre;
+  letter-spacing: 0.01em;
+}
+
+/* Thin 2px blossom beam caret (Slot 3: live cursor — no halo, no glow) */
+#dispatch-caret {
+  width: 2px;
+  height: 26px;
+  background: var(--lin-blossom);
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
+/* Caret-hugging inline pill: display:none until typing ends (Linear V2 §6) */
+#dispatch-target-pill {
+  display: none;
+  margin-left: 12px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--lin-pill-text);
+}
+
+#dispatch-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lin-circle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#dispatch-send-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--lin-text-bright);
+  stroke-width: 2;
+  fill: none;
+}
+#dispatch-send-btn.flash {
+  background: var(--lin-blossom);
+}
+#dispatch-send-btn.flash svg {
+  stroke: var(--lin-blossom-text);
+}
+
+/* =========================================================================
+   ACT 2 · LATERAL 4-STATION SWARM JOURNEY (4.50s – 14.00s)
+   ========================================================================= */
+#scene-swarm {
+  background: radial-gradient(
+    circle 1040px at 50% 52%,
+    #0b1224 0%,
+    #070b16 62%,
+    #050811 100%
+  );
+  overflow: hidden;
+}
+
+/* Quiet top HUD breadcrumb */
+#swarm-hud {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  z-index: 30;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hud-step {
+  color: var(--lin-ghost);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-step.active {
+  color: var(--lin-text);
+}
+.hud-step.done {
+  color: var(--lin-code-hi);
+}
+.hud-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--lin-border-strong);
+}
+.hud-step.active .hud-dot {
+  background: var(--lin-blossom);
+}
+.hud-step.done .hud-dot {
+  background: var(--sem-green);
+}
+.hud-sep {
+  width: 34px;
+  height: 1px;
+  background: var(--lin-divider);
+}
+
+#swarm-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+/* Continuous horizontal rail connecting all 4 stations */
+#swarm-rail-track {
+  position: absolute;
+  top: 540px;
+  left: -400px;
+  width: 7800px;
+  height: 2px;
+  background: var(--lin-divider);
+}
+#swarm-rail-progress {
+  position: absolute;
+  top: 540px;
+  left: -400px;
+  width: 0px;
+  height: 2px;
+  background: var(--lin-border-strong);
+}
+
+/* Station Blueprint Shell (STRICT Radius-0 Terminal Schematic) */
+.station-card {
+  position: absolute;
+  top: 170px;
+  width: 1320px;
+  height: 740px;
+  border-radius: 0px;
+  background: linear-gradient(180deg, var(--lin-station-top) 0%, var(--lin-station-bot) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 34px 90px rgba(0, 0, 0, 0.68);
+  display: flex;
+  flex-direction: column;
+}
+
+.station-head {
+  height: 64px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--lin-border-inner);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.station-head-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.st-index {
+  color: var(--lin-placeholder);
+}
+.st-agent {
+  color: var(--lin-text);
+  font-size: 15px;
+}
+.st-divider {
+  color: var(--lin-border-strong);
+}
+.st-domain {
+  color: var(--lin-code-hi);
+}
+.station-head-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--lin-text-dim);
+  font-size: 12px;
+}
+.st-status-chip {
+  padding: 4px 10px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  color: var(--lin-pill-text);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.st-status-chip.locked {
+  background: var(--lin-blossom);
+  border-color: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+  font-weight: 500;
+}
+
+.station-body {
+  flex: 1;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.station-footer {
+  height: 60px;
+  padding: 0 28px;
+  border-top: 1px solid var(--lin-border-inner);
+  background: var(--lin-well);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lin-text-dim);
+}
+
+.artifact-badge {
+  padding: 6px 14px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  color: var(--lin-pill-text);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.artifact-badge.blossom-fill {
+  background: var(--lin-blossom);
+  border-color: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+  font-weight: 500;
+}
+
+/* Floating mono context tags in 3D world */
+.world-tag {
+  position: absolute;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.10em;
+  color: var(--lin-pill-text);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- STATION 01 · CALEB PACKAGING ---------- */
+.caleb-intro-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+.caleb-kicker {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--lin-placeholder);
+  text-transform: uppercase;
+}
+.caleb-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  justify-content: center;
+}
+.cand-row {
+  border: 1px solid var(--lin-border-inner);
+  background: linear-gradient(180deg, #111a2e 0%, #0d1424 100%);
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: 64px 1fr 290px 180px;
+  align-items: center;
+  gap: 22px;
+}
+.cand-row.is-winner {
+  border-color: var(--lin-border-strong);
+  background: linear-gradient(180deg, #15213a 0%, #10192c 100%);
+}
+.cand-id {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--lin-placeholder);
+}
+.cand-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--lin-text);
+  letter-spacing: -0.01em;
+}
+.cand-hook {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--lin-text-dim);
+}
+.cand-bar-track {
+  height: 10px;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-divider);
+  overflow: hidden;
+}
+.cand-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.cand-bar-fill.amber {
+  background: var(--sem-amber);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.38);
+}
+.cand-bar-fill.cyan {
+  background: var(--sem-cyan);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+}
+.cand-bar-fill.green {
+  background: var(--sem-green);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.48);
+}
+.cand-score-col {
+  width: 180px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.cand-score-num {
+  font-family: 'Geist Mono', monospace;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--lin-text-sec);
+  width: 56px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.cand-score-pill {
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  color: var(--lin-text-dim);
+  white-space: nowrap;
+}
+.cand-score-pill.locked {
+  background: var(--lin-blossom);
+  border-color: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ---------- STATION 02 · ODA MOTION ---------- */
+.oda-graph-shell {
+  flex: 1;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-border-inner);
+  position: relative;
+  padding: 20px 24px 16px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.oda-graph-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--lin-placeholder);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.oda-telemetry-strip {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.oda-stat {
+  border: 1px solid var(--lin-divider);
+  background: #0e1627;
+  padding: 12px 16px;
+}
+.oda-stat-lbl {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--lin-placeholder);
+  text-transform: uppercase;
+}
+.oda-stat-val {
+  margin-top: 5px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--lin-text);
+}
+
+/* ---------- STATION 03 · KAI RESOLVE ---------- */
+.kai-timeline-shell {
+  flex: 1;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-border-inner);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.kai-word-ruler {
+  height: 76px;
+  border-bottom: 1px solid var(--lin-border-inner);
+  background: #0e1628;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 10px 136px;
+}
+.kai-ruler-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--lin-placeholder);
+  text-transform: uppercase;
+}
+.word-anchor-tick {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 10px;
+}
+.word-anchor-tc {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: var(--lin-placeholder);
+  letter-spacing: 0.06em;
+}
+.word-anchor-word {
+  margin-top: 3px;
+  padding: 2px 7px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: var(--lin-text);
+  letter-spacing: 0.08em;
+}
+.kai-anchor-guide {
+  position: absolute;
+  top: 76px;
+  bottom: 0;
+  width: 1px;
+  border-left: 1px dashed #243352;
+  pointer-events: none;
+}
+
+.kai-tracks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.kai-track {
+  flex: 1;
+  border-bottom: 1px solid var(--lin-divider);
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+.kai-track:last-child { border-bottom: none; }
+.kai-track-hdr {
+  width: 136px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--lin-border-inner);
+  background: #0d1424;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.kai-track-code {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--lin-text);
+}
+.kai-track-sub {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  color: var(--lin-placeholder);
+}
+.kai-track-lane {
+  flex: 1;
+  position: relative;
+}
+.kai-clip {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  padding: 8px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.kai-clip.broll {
+  background: var(--sem-purple-bg);
+  border: 1px solid var(--sem-purple-bd);
+  border-top: 2px solid var(--sem-purple);
+  color: #ddd6fe;
+}
+.kai-clip.aroll {
+  background: var(--sem-cyan-bg);
+  border: 1px solid var(--sem-cyan-bd);
+  border-top: 2px solid var(--sem-cyan);
+  color: #bae6fd;
+}
+.kai-clip.sfx {
+  background: var(--sem-green-bg);
+  border: 1px solid var(--sem-green-bd);
+  border-top: 2px solid var(--sem-green);
+  color: #a7f3d0;
+}
+
+/* Red review pins on Kai timeline */
+.kai-red-pin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sem-red);
+  z-index: 10;
+  opacity: 0;
+}
+.kai-red-pin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  background: var(--sem-red);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+.kai-pin-callout {
+  position: absolute;
+  top: 94px;
+  left: 10px;
+  white-space: nowrap;
+  padding: 5px 8px;
+  background: #1a111a;
+  border: 1px solid var(--sem-red-bd);
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #fecaca;
+}
+
+/* ---------- STATION 04 · BRANDON QC GATE ---------- */
+.qc-grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--lin-border-inner);
+  background: var(--lin-well);
+}
+.qc-row {
+  height: 70px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--lin-divider);
+  display: grid;
+  grid-template-columns: 56px 1fr 220px 140px;
+  align-items: center;
+  gap: 16px;
+}
+.qc-row:last-child { border-bottom: none; }
+.qc-num {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  color: var(--lin-placeholder);
+}
+.qc-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--lin-text);
+}
+.qc-sub {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  color: var(--lin-placeholder);
+  margin-left: 14px;
+}
+.qc-metric {
+  font-family: 'Geist Mono', monospace;
+  font-size: 15px;
+  color: var(--lin-text-sec);
+  text-align: right;
+}
+.qc-chip-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+.qc-chip {
+  padding: 4px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--lin-border-inner);
+  background: var(--lin-surface-2);
+  color: var(--lin-placeholder);
+}
+.qc-chip.pass {
+  background: var(--sem-green-bg);
+  border-color: var(--sem-green-bd);
+  color: var(--sem-green);
+}
+.qc-chip.flag {
+  background: var(--sem-amber-bg);
+  border-color: var(--sem-amber-bd);
+  color: var(--sem-amber);
+}
+
+/* Twin-label Blossom Progress Sweep (Linear V2 §6 — NEVER mix-blend-mode) */
+.sweep-bar {
+  position: relative;
+  height: 52px;
+  background: #0c111e;
+  border: 1px solid var(--lin-border-strong);
+  overflow: hidden;
+  margin-top: 20px;
+}
+.sweep-label-light {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lin-text);
+  white-space: nowrap;
+}
+.sweep-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: var(--lin-blossom);
+  overflow: hidden;
+}
+.sweep-label-dark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  /* Width set explicitly to match parent bar so text aligns pixel-perfect */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lin-blossom-text);
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   ACT 3 · 2x2 CONVERGENCE (14.00s – 17.00s)
+   ========================================================================= */
+#scene-converge {
+  background: radial-gradient(
+    circle 980px at 50% 50%,
+    #0b1326 0%,
+    #070b16 60%,
+    #050811 100%
+  );
+  overflow: hidden;
+}
+
+#conv-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+#conv-quads {
+  position: absolute;
+  inset: 64px 96px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 36px;
+}
+
+.quad-station {
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--lin-station-top) 0%, var(--lin-station-bot) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 24px 60px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  justify-content: space-between;
+}
+.quad-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lin-border-inner);
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.quad-title { color: var(--lin-text); font-weight: 500; }
+.quad-state {
+  padding: 3px 9px;
+  background: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.quad-preview {
+  flex: 1;
+  margin: 14px 0;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-divider);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.quad-foot {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  color: var(--lin-text-dim);
+}
+
+/* Converging SVG vectors */
+#conv-vectors-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Four Flying Artifact Pills */
+.conv-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 12px 20px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #17233d 0%, #10192d 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 18px 44px rgba(0, 0, 0, 0.70);
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--lin-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 25;
+  white-space: nowrap;
+}
+.conv-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Center Unified Master Review Shell Emerging at Convergence */
+#conv-center-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 820px;
+  height: 460px;
+  margin-left: -410px;
+  margin-top: -230px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--lin-modal-top) 0%, var(--lin-well) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 40px 120px rgba(0, 0, 0, 0.85);
+  z-index: 30;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+}
+
+/* =========================================================================
+   ACT 4 · MASTER REVIEW & RE-ANCHOR WORKSTATION (17.00s – 21.20s)
+   ========================================================================= */
+#scene-review {
+  background: radial-gradient(
+    circle 1060px at 50% 48%,
+    #0b1224 0%,
+    #070b16 62%,
+    #04070e 100%
+  );
+  overflow: hidden;
+}
+
+#review-camera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+}
+
+/* Photo-faithful Product Chrome Workstation */
+.review-window {
+  width: 1640px;
+  height: 924px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--lin-modal-top) 0%, var(--lin-well) 100%);
+  border: 1px solid var(--lin-border-pill);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 42px 120px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.rw-topbar {
+  height: 58px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--lin-border);
+  background: #10182b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rw-top-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rw-dots {
+  display: flex;
+  gap: 8px;
+}
+.rw-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lin-circle);
+}
+.rw-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lin-text);
+  letter-spacing: -0.01em;
+}
+.rw-file-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  color: var(--lin-text-dim);
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border);
+}
+
+.rw-artifacts-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rw-art-chip {
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border-pill);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--lin-pill-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rw-art-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sem-green);
+}
+
+/* Middle Preview + Telemetry Area */
+.rw-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  border-bottom: 1px solid var(--lin-border);
+  min-height: 0;
+}
+
+.rw-monitor-wrap {
+  padding: 22px 26px;
+  background: #090e1a;
+  border-right: 1px solid var(--lin-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rw-monitor {
+  flex: 1;
+  border-radius: 10px;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, #131e36 0%, #090f1d 68%, #060a14 100%);
+  border: 1px solid var(--lin-border-inner);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mon-safe-frame {
+  position: absolute;
+  inset: 46px 26px 22px 26px;
+  border: 1px solid rgba(54, 72, 111, 0.35);
+  pointer-events: none;
+}
+.mon-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--lin-code-hi);
+  border-style: solid;
+  border-width: 0;
+}
+.mon-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.mon-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.mon-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.mon-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.mon-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--lin-text-dim);
+}
+.mon-pin-status {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: var(--sem-red-bg);
+  border: 1px solid var(--sem-red-bd);
+  color: var(--sem-red);
+}
+.mon-pin-status.resolved {
+  background: var(--sem-green-bg);
+  border-color: var(--sem-green-bd);
+  color: var(--sem-green);
+}
+
+.mon-center-graphic {
+  text-align: center;
+  z-index: 2;
+}
+.mon-overlay-box {
+  display: inline-block;
+  padding: 14px 28px;
+  border: 1px dashed var(--sem-cyan-bd);
+  background: rgba(14, 23, 42, 0.72);
+}
+.mon-overlay-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--sem-cyan);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.mon-overlay-headline {
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--lin-text);
+  letter-spacing: -0.02em;
+}
+.mon-overlay-sub {
+  margin-top: 6px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  color: var(--lin-text-dim);
+}
+
+.rw-transport {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rw-tc-display {
+  font-family: 'Geist Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--lin-text);
+  letter-spacing: 0.04em;
+  width: 185px;
+  flex-shrink: 0;
+}
+.rw-transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rw-tbtn {
+  width: 34px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--lin-surface-2);
+  border: 1px solid var(--lin-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lin-text-sec);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+}
+.rw-fps-meta {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.10em;
+  color: var(--lin-placeholder);
+}
+
+/* Right Telemetry + Audio Meters Panel */
+.rw-side {
+  padding: 20px 22px;
+  background: #0d1424;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rw-side-title {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lin-placeholder);
+  margin-bottom: 12px;
+}
+.rw-meters-box {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-divider);
+  height: 170px;
+}
+.meter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 18px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.meter-seg {
+  height: 6px;
+  border-radius: 1px;
+  background: #1a2540;
+}
+.meter-seg.on-green { background: var(--sem-green); }
+.meter-seg.on-amber { background: var(--sem-amber); }
+.meter-scale {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: var(--lin-placeholder);
+  padding-left: 8px;
+}
+.rw-spec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.rw-spec-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--lin-well);
+  border: 1px solid var(--lin-divider);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+}
+.rw-spec-k { color: var(--lin-placeholder); }
+.rw-spec-v { color: var(--lin-text); font-weight: 500; }
+
+/* Lower Multi-Track Timeline in Master Review */
+.rw-timeline {
+  height: 252px;
+  background: #0a101d;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.rw-ruler {
+  height: 36px;
+  border-bottom: 1px solid var(--lin-border);
+  background: #0e1629;
+  position: relative;
+  padding-left: 146px;
+  display: flex;
+  align-items: center;
+}
+.rw-ruler-ticks {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+.rw-tick-lbl {
+  position: absolute;
+  top: 9px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  color: var(--lin-placeholder);
+}
+
+.rw-tracks-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.rw-track {
+  flex: 1;
+  border-bottom: 1px solid var(--lin-divider);
+  display: flex;
+  position: relative;
+}
+.rw-track:last-child { border-bottom: none; }
+.rw-track-lbl {
+  width: 146px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--lin-border);
+  background: #0c1322;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: var(--lin-text-dim);
+}
+.rw-track-lane {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.rw-clip {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.rw-clip.v2 {
+  background: var(--sem-purple-bg);
+  border: 1px solid var(--sem-purple-bd);
+  color: #ddd6fe;
+}
+.rw-clip.v1 {
+  background: var(--sem-cyan-bg);
+  border: 1px solid var(--sem-cyan-bd);
+  color: #bae6fd;
+}
+.rw-clip.a1 {
+  background: var(--sem-green-bg);
+  border: 1px solid var(--sem-green-bd);
+  color: #a7f3d0;
+}
+
+/* 18 Overlay Markers on V3 */
+.ov-tick {
+  position: absolute;
+  top: 11px;
+  height: 26px;
+  width: 52px;
+  border-radius: 3px;
+  background: #16223b;
+  border: 1px solid var(--lin-border-strong);
+}
+.ov-tick.reanchored {
+  background: var(--sem-cyan-bg);
+  border-color: var(--sem-cyan-bd);
+}
+
+/* Review Pin & Playhead */
+#rw-hook-pin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 690px; /* inside 1494px lane + 146px hdr = 836px on window */
+  width: 2px;
+  background: var(--sem-red);
+  z-index: 15;
+}
+#rw-hook-pin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 16px;
+  height: 15px;
+  background: var(--sem-red);
+  clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
+}
+#rw-hook-pin.resolved {
+  background: var(--sem-green);
+}
+#rw-hook-pin.resolved::before {
+  background: var(--sem-green);
+}
+
+#rw-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 360px;
+  width: 1.5px;
+  background: var(--lin-text);
+  z-index: 20;
+}
+#rw-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 13px;
+  height: 12px;
+  background: var(--lin-text);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+
+/* Review Pin Popover Card */
+#rw-pin-popover {
+  position: absolute;
+  left: 654px;
+  top: 374px;
+  width: 392px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--lin-card-top) 0%, var(--lin-card-bot) 100%);
+  border: 1px solid var(--lin-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lin-glint),
+    0 24px 64px rgba(0, 0, 0, 0.80);
+  padding: 16px 18px;
+  z-index: 35;
+  opacity: 0;
+}
+.pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+.pop-tc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lin-text-sec);
+}
+.pop-red-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sem-red);
+}
+.pop-red-dot.resolved {
+  background: var(--sem-green);
+}
+.pop-tag {
+  color: var(--lin-placeholder);
+  text-transform: uppercase;
+  font-size: 10.5px;
+}
+.pop-note {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--lin-text);
+}
+.pop-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--lin-text-dim);
+}
+.pop-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#apply-reanchor-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--lin-chat);
+  border: 1px solid var(--lin-border-strong);
+  color: var(--lin-text);
+  font-family: 'Geist', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+#apply-reanchor-btn.pressed {
+  background: var(--lin-blossom);
+  border-color: var(--lin-blossom);
+  color: var(--lin-blossom-text);
+}
+
+/* Bottom Re-Anchor Progress Sweep Bar */
+.rw-footer-sweep {
+  height: 68px;
+  padding: 11px 24px;
+  border-top: 1px solid var(--lin-border);
+  background: #0c1220;
+  display: flex;
+  align-items: center;
+}
+#reanchor-sweep-bar {
+  width: 100%;
+  height: 44px;
+  margin-top: 0;
+  border-radius: 8px;
+  border-color: var(--lin-border-pill);
+}
+
+/* Arrow Cursor Protagonist */
+#review-cursor {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+}
+
+/* =========================================================================
+   ACT 5 · QUIET TITLE CARD (21.20s – 23.40s)
+   ========================================================================= */
+#scene-title {
+  background: var(--lin-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#title-card-text {
+  font-family: 'Geist', sans-serif;
+  font-size: 74px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--lin-title);
+  text-align: center;
+  opacity: 0;
+}
+
+/* =========================================================================
+   ACT 6 · OPERATOROS EMBLEM + /ship_ LOCKUP (23.40s – 26.00s)
+   ========================================================================= */
+#scene-outro {
+  background: var(--lin-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#outro-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  opacity: 0;
+}
+.outro-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.outro-wordmark {
+  font-family: 'Geist', sans-serif;
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--lin-text);
+}
+.outro-command {
+  font-family: 'Geist Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--lin-code-hi);
+  display: flex;
+  align-items: baseline;
+}
+.outro-underscore {
+  color: var(--lin-blossom);
+  margin-left: 2px;
+}

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>Swarm Studio — Linear V2</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="stage" data-composition-id="swarm-studio-gemini-neon" data-start="0" data-width="1920" data-height="1080">
+
+    <!-- =================================================================
+         ACT 1 · ISOMETRIC BLUEPRINT DISPATCH (0.00s – 4.50s)
+         ================================================================= -->
+    <section id="scene-iso" class="scene">
+      <div class="bg-code-layer" id="iso-bg-code">
+        <div class="bg-code-col far" style="left: 52px;" id="iso-code-left"></div>
+        <div class="bg-code-col far" style="right: 48px;" id="iso-code-right"></div>
+      </div>
+
+      <div id="iso-world">
+        <div class="workbench-plate">
+          <div class="workbench-header">
+            <span>OPERATOROS // SWARM STUDIO WORKBENCH · REV 2.4</span>
+            <div class="wb-right">
+              <span>PIPELINE: PARALLEL 4-NODE</span>
+              <span id="wb-state-label">STATE: STANDBY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Precision Schematic Rails connecting Raw Blueprint to 4 Agent Nodes -->
+        <svg id="iso-rails-svg" viewBox="0 0 1600 920">
+          <!-- Center blueprint sits at (800, 406), size 448x188 => edges x=576..1024, y=312..500 -->
+          <!-- TL node right edge ~(412, 226) -->
+          <path id="rail-tl-base" class="rail-base" d="M 576 368 L 502 368 L 462 226 L 412 226" />
+          <path id="rail-tl-active" class="rail-active" d="M 576 368 L 502 368 L 462 226 L 412 226" />
+          <path id="rail-tl-pulse" class="rail-pulse" d="M 576 368 L 502 368 L 462 226 L 412 226" />
+
+          <!-- TR node left edge ~(1188, 226) -->
+          <path id="rail-tr-base" class="rail-base" d="M 1024 368 L 1098 368 L 1138 226 L 1188 226" />
+          <path id="rail-tr-active" class="rail-active" d="M 1024 368 L 1098 368 L 1138 226 L 1188 226" />
+          <path id="rail-tr-pulse" class="rail-pulse" d="M 1024 368 L 1098 368 L 1138 226 L 1188 226" />
+
+          <!-- BL node right edge ~(412, 612) -->
+          <path id="rail-bl-base" class="rail-base" d="M 576 446 L 502 446 L 462 612 L 412 612" />
+          <path id="rail-bl-active" class="rail-active" d="M 576 446 L 502 446 L 462 612 L 412 612" />
+          <path id="rail-bl-pulse" class="rail-pulse" d="M 576 446 L 502 446 L 462 612 L 412 612" />
+
+          <!-- BR node left edge ~(1188, 612) -->
+          <path id="rail-br-base" class="rail-base" d="M 1024 446 L 1098 446 L 1138 612 L 1188 612" />
+          <path id="rail-br-active" class="rail-active" d="M 1024 446 L 1098 446 L 1138 612 L 1188 612" />
+          <path id="rail-br-pulse" class="rail-pulse" d="M 1024 446 L 1098 446 L 1138 612 L 1188 612" />
+
+          <!-- Dispatch Command Bus up to Source Blueprint -->
+          <path id="rail-cmd-base" class="rail-base" d="M 800 818 L 800 500" />
+          <path id="rail-cmd-pulse" class="rail-pulse" d="M 800 818 L 800 500" />
+
+          <!-- Junction Nodes -->
+          <circle class="rail-junction" cx="576" cy="368" r="4" />
+          <circle class="rail-junction" cx="1024" cy="368" r="4" />
+          <circle class="rail-junction" cx="576" cy="446" r="4" />
+          <circle class="rail-junction" cx="1024" cy="446" r="4" />
+          <circle class="rail-junction" cx="800" cy="500" r="4" />
+          <circle class="rail-junction" cx="412" cy="226" r="4" />
+          <circle class="rail-junction" cx="1188" cy="226" r="4" />
+          <circle class="rail-junction" cx="412" cy="612" r="4" />
+          <circle class="rail-junction" cx="1188" cy="612" r="4" />
+        </svg>
+
+        <!-- Center Source Footage Blueprint -->
+        <div class="source-blueprint" id="iso-source-bp">
+          <div class="bp-topbar">
+            <span>SOURCE BLUEPRINT · INGEST</span>
+            <span class="bp-tag">RAW 4K</span>
+          </div>
+          <div class="bp-body">
+            <div class="bp-filename">
+              <span>EP14_RAW_4K.mov</span>
+              <span class="bp-duration">47m 12s</span>
+            </div>
+            <div class="bp-meta">3840×2160 · 29.97 FPS · PRORES 422 · 48KHZ</div>
+            <div class="bp-wave-wrap">
+              <svg id="bp-wave-svg" viewBox="0 0 392 32" width="392" height="32"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Four Agent Terminal Nodes -->
+        <div class="iso-node tl" id="iso-node-caleb">
+          <div class="iso-node-top">
+            <span>NODE 01</span>
+            <span class="iso-node-status" id="iso-status-caleb">IDLE</span>
+          </div>
+          <div class="iso-node-body">
+            <span class="iso-node-name">CALEB</span>
+            <span class="iso-node-role">PACKAGING</span>
+          </div>
+          <div class="iso-node-sub">
+            <span>OUT: PACKAGING.LOCK</span>
+            <span>LANE_01</span>
+          </div>
+        </div>
+
+        <div class="iso-node tr" id="iso-node-oda">
+          <div class="iso-node-top">
+            <span>NODE 02</span>
+            <span class="iso-node-status" id="iso-status-oda">IDLE</span>
+          </div>
+          <div class="iso-node-body">
+            <span class="iso-node-name">ODA</span>
+            <span class="iso-node-role">MOTION</span>
+          </div>
+          <div class="iso-node-sub">
+            <span>OUT: MOTION.MP4</span>
+            <span>LANE_02</span>
+          </div>
+        </div>
+
+        <div class="iso-node bl" id="iso-node-kai">
+          <div class="iso-node-top">
+            <span>NODE 03</span>
+            <span class="iso-node-status" id="iso-status-kai">IDLE</span>
+          </div>
+          <div class="iso-node-body">
+            <span class="iso-node-name">KAI</span>
+            <span class="iso-node-role">RESOLVE</span>
+          </div>
+          <div class="iso-node-sub">
+            <span>OUT: MASTER.DRT</span>
+            <span>LANE_03</span>
+          </div>
+        </div>
+
+        <div class="iso-node br" id="iso-node-brandon">
+          <div class="iso-node-top">
+            <span>NODE 04</span>
+            <span class="iso-node-status" id="iso-status-brandon">IDLE</span>
+          </div>
+          <div class="iso-node-body">
+            <span class="iso-node-name">BRANDON</span>
+            <span class="iso-node-role">QC GATE</span>
+          </div>
+          <div class="iso-node-sub">
+            <span>OUT: QC.PASS</span>
+            <span>LANE_04</span>
+          </div>
+        </div>
+
+        <!-- Product-Chrome Command Input Bar -->
+        <div id="dispatch-bar-wrap">
+          <div id="dispatch-input">
+            <div class="input-left">
+              <span class="input-prompt-icon">&gt;_</span>
+              <div class="input-field-slot">
+                <span id="dispatch-placeholder">Dispatch swarm command...</span>
+                <span id="dispatch-typed"></span>
+                <span id="dispatch-caret"></span>
+                <span id="dispatch-target-pill">4 AGENTS</span>
+              </div>
+            </div>
+            <div id="dispatch-send-btn">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 2 · LATERAL 4-STATION SWARM JOURNEY (4.50s – 14.00s)
+         ================================================================= -->
+    <section id="scene-swarm" class="scene">
+      <div class="bg-code-layer" id="swarm-bg-code">
+        <div class="bg-code-col far" style="left: 44px;" id="swarm-code-1"></div>
+        <div class="bg-code-col mid" style="left: 690px;" id="swarm-code-2"></div>
+        <div class="bg-code-col far" style="right: 44px;" id="swarm-code-3"></div>
+      </div>
+
+      <!-- Quiet Top Breadcrumb HUD -->
+      <div id="swarm-hud">
+        <div class="hud-step active" id="hud-0"><span class="hud-dot"></span><span>01 CALEB</span></div>
+        <div class="hud-sep"></div>
+        <div class="hud-step" id="hud-1"><span class="hud-dot"></span><span>02 ODA</span></div>
+        <div class="hud-sep"></div>
+        <div class="hud-step" id="hud-2"><span class="hud-dot"></span><span>03 KAI</span></div>
+        <div class="hud-sep"></div>
+        <div class="hud-step" id="hud-3"><span class="hud-dot"></span><span>04 BRANDON</span></div>
+      </div>
+
+      <div id="swarm-camera">
+        <div id="swarm-rail-track"></div>
+        <div id="swarm-rail-progress"></div>
+
+        <!-- Floating World Mono Tags -->
+        <div class="world-tag" style="left: 300px; top: 122px;">TITLE_HOOK_SCORER</div>
+        <div class="world-tag" style="left: 2080px; top: 122px;">HYPERFRAMES · 180° SHUTTER</div>
+        <div class="world-tag" style="left: 3860px; top: 122px;">RESOLVE_MCP · WORD_SYNC</div>
+        <div class="world-tag" style="left: 5640px; top: 122px;">QC_GATE · 6 PRINCIPLES</div>
+
+        <!-- STATION 01: CALEB · PACKAGING (center x = 960 => left = 300) -->
+        <div class="station-card" id="st-caleb" style="left: 300px;">
+          <div class="station-head">
+            <div class="station-head-left">
+              <span class="st-index">01</span>
+              <span class="st-agent">CALEB</span>
+              <span class="st-divider">/</span>
+              <span class="st-domain">PACKAGING</span>
+            </div>
+            <div class="station-head-right">
+              <span>EP14 · CANDIDATE EVALUATION</span>
+              <span class="st-status-chip" id="caleb-head-chip">SCORING</span>
+            </div>
+          </div>
+
+          <div class="station-body">
+            <div class="caleb-intro-row">
+              <span class="caleb-kicker">3 TITLE &amp; HOOK CANDIDATES · CTR + RETENTION COMPOSITE</span>
+              <span class="caleb-kicker">THRESHOLD ≥ 9.0</span>
+            </div>
+
+            <div class="caleb-candidates">
+              <div class="cand-row" id="cand-row-1">
+                <span class="cand-id">OPT 01</span>
+                <div>
+                  <div class="cand-title">How I Automated My YouTube Editing</div>
+                  <div class="cand-hook">Hook: "I spent three weeks wiring AI into my editor..."</div>
+                </div>
+                <div class="cand-bar-track"><div class="cand-bar-fill amber" id="cand-bar-1"></div></div>
+                <div class="cand-score-col">
+                  <span class="cand-score-num" id="cand-num-1">0.0</span>
+                  <span class="cand-score-pill">DROP</span>
+                </div>
+              </div>
+
+              <div class="cand-row" id="cand-row-2">
+                <span class="cand-id">OPT 02</span>
+                <div>
+                  <div class="cand-title">AI Agents Took Over My Resolve Timeline</div>
+                  <div class="cand-hook">Hook: "What happens when four models share one edit bay?"</div>
+                </div>
+                <div class="cand-bar-track"><div class="cand-bar-fill cyan" id="cand-bar-2"></div></div>
+                <div class="cand-score-col">
+                  <span class="cand-score-num" id="cand-num-2">0.0</span>
+                  <span class="cand-score-pill">ALT</span>
+                </div>
+              </div>
+
+              <div class="cand-row" id="cand-row-3">
+                <span class="cand-id">OPT 03</span>
+                <div>
+                  <div class="cand-title">4 AI Agents Edit One 4K Video</div>
+                  <div class="cand-hook">Hook: "One command. Four specialists. Zero timeline drift."</div>
+                </div>
+                <div class="cand-bar-track"><div class="cand-bar-fill green" id="cand-bar-3"></div></div>
+                <div class="cand-score-col">
+                  <span class="cand-score-num" id="cand-num-3">0.0</span>
+                  <span class="cand-score-pill" id="cand-lock-pill">EVAL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="station-footer">
+            <span>SOURCE: EP14_RAW_4K.mov · HOOK LOCK CONFIRMED</span>
+            <span class="artifact-badge" id="caleb-art-badge">PACKAGING.LOCK</span>
+          </div>
+        </div>
+
+        <!-- STATION 02: ODA · MOTION (center x = 2740 => left = 2080) -->
+        <div class="station-card" id="st-oda" style="left: 2080px;">
+          <div class="station-head">
+            <div class="station-head-left">
+              <span class="st-index">02</span>
+              <span class="st-agent">ODA</span>
+              <span class="st-divider">/</span>
+              <span class="st-domain">MOTION</span>
+            </div>
+            <div class="station-head-right">
+              <span>BEZIER GRAPH · 120 BPM BEAT GRID</span>
+              <span class="st-status-chip" id="oda-head-chip">DRAWING</span>
+            </div>
+          </div>
+
+          <div class="station-body">
+            <div class="oda-graph-shell">
+              <div class="oda-graph-meta">
+                <span>VELOCITY CURVE · CUBIC-BEZIER(0.16, 1.00, 0.30, 1.00)</span>
+                <span id="oda-beat-counter">BEAT 01 / 16 · SNAP 1/30s</span>
+              </div>
+              <svg id="oda-bezier-svg" viewBox="0 0 1200 340" width="1200" height="340" style="width:100%; height:340px;">
+                <defs>
+                  <linearGradient id="oda-area-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                  </linearGradient>
+                  <clipPath id="oda-wipe-clip">
+                    <rect id="oda-wipe-rect" x="0" y="0" width="0" height="340" />
+                  </clipPath>
+                  <filter id="cyan-bloom" x="-15%" y="-25%" width="130%" height="150%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="oda-grid-group"></g>
+                <!-- Sunrise-wiped area mound -->
+                <path id="oda-area-path"
+                  d="M 48 286 C 148 286, 178 96, 336 96 C 474 96, 512 222, 624 222 C 742 222, 774 62, 912 62 C 1030 62, 1066 154, 1152 154 L 1152 302 L 48 302 Z"
+                  fill="url(#oda-area-grad)"
+                  clip-path="url(#oda-wipe-clip)" />
+                <!-- Main Bezier Curve -->
+                <path id="oda-curve-path"
+                  d="M 48 286 C 148 286, 178 96, 336 96 C 474 96, 512 222, 624 222 C 742 222, 774 62, 912 62 C 1030 62, 1066 154, 1152 154"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  filter="url(#cyan-bloom)" />
+                <!-- Semantic Purple Tangent Handles & Keyframe Diamonds -->
+                <g id="oda-handles-group"></g>
+              </svg>
+            </div>
+
+            <div class="oda-telemetry-strip">
+              <div class="oda-stat">
+                <div class="oda-stat-lbl">OVERLAYS</div>
+                <div class="oda-stat-val" id="oda-stat-ov">00 / 18</div>
+              </div>
+              <div class="oda-stat">
+                <div class="oda-stat-lbl">EASING SPEC</div>
+                <div class="oda-stat-val">POWER3.OUT</div>
+              </div>
+              <div class="oda-stat">
+                <div class="oda-stat-lbl">SHUTTER BLUR</div>
+                <div class="oda-stat-val">180° · 16X</div>
+              </div>
+              <div class="oda-stat">
+                <div class="oda-stat-lbl">CADENCE</div>
+                <div class="oda-stat-val">120 BPM · 30FPS</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="station-footer">
+            <span>HYPERFRAMES PACKAGE · ZERO FRAME DRIFT SPEC</span>
+            <span class="artifact-badge" id="oda-art-badge">MOTION.MP4</span>
+          </div>
+        </div>
+
+        <!-- STATION 03: KAI · RESOLVE (center x = 4520 => left = 3860) -->
+        <div class="station-card" id="st-kai" style="left: 3860px;">
+          <div class="station-head">
+            <div class="station-head-left">
+              <span class="st-index">03</span>
+              <span class="st-agent">KAI</span>
+              <span class="st-divider">/</span>
+              <span class="st-domain">RESOLVE</span>
+            </div>
+            <div class="station-head-right">
+              <span>WORD-LEVEL ANCHORS · MULTI-TRACK ASSEMBLY</span>
+              <span class="st-status-chip" id="kai-head-chip">SNAPPING</span>
+            </div>
+          </div>
+
+          <div class="station-body">
+            <div class="kai-timeline-shell">
+              <div class="kai-word-ruler">
+                <span class="kai-ruler-label">WORD ANCHORS</span>
+                <div class="word-anchor-tick" style="left: 176px;">
+                  <span class="word-anchor-tc">00:08:11:00</span>
+                  <span class="word-anchor-word">"FOUR"</span>
+                </div>
+                <div class="word-anchor-tick" style="left: 392px;">
+                  <span class="word-anchor-tc">00:08:12:15</span>
+                  <span class="word-anchor-word">"AGENTS"</span>
+                </div>
+                <div class="word-anchor-tick" style="left: 612px;">
+                  <span class="word-anchor-tc">00:08:14:22</span>
+                  <span class="word-anchor-word">"ONE"</span>
+                </div>
+                <div class="word-anchor-tick" style="left: 842px;">
+                  <span class="word-anchor-tc">00:08:16:04</span>
+                  <span class="word-anchor-word">"TIMELINE"</span>
+                </div>
+                <div class="word-anchor-tick" style="left: 1060px;">
+                  <span class="word-anchor-tc">00:08:17:18</span>
+                  <span class="word-anchor-word">"SHIPPED"</span>
+                </div>
+              </div>
+
+              <!-- Vertical Anchor Hairlines -->
+              <div class="kai-anchor-guide" style="left: 176px;"></div>
+              <div class="kai-anchor-guide" style="left: 392px;"></div>
+              <div class="kai-anchor-guide" style="left: 612px;"></div>
+              <div class="kai-anchor-guide" style="left: 842px;"></div>
+              <div class="kai-anchor-guide" style="left: 1060px;"></div>
+
+              <!-- Red Review Pins -->
+              <div class="kai-red-pin" id="kai-pin-1" style="left: 392px;"></div>
+              <div class="kai-red-pin" id="kai-pin-2" style="left: 612px;">
+                <div class="kai-pin-callout">PIN #02 · 00:08:14:22 · -12f</div>
+              </div>
+              <div class="kai-red-pin" id="kai-pin-3" style="left: 842px;"></div>
+
+              <div class="kai-tracks">
+                <!-- V2 B-ROLL -->
+                <div class="kai-track">
+                  <div class="kai-track-hdr">
+                    <span class="kai-track-code">V2 · B-ROLL</span>
+                    <span class="kai-track-sub">CUTAWAYS</span>
+                  </div>
+                  <div class="kai-track-lane">
+                    <div class="kai-clip broll" id="kclip-b1" style="left: 256px; width: 218px;">
+                      <span>BROLL_AGENT_TERMINAL</span>
+                      <span style="opacity:0.7;">SYNC: "AGENTS"</span>
+                    </div>
+                    <div class="kai-clip broll" id="kclip-b2" style="left: 706px; width: 214px;">
+                      <span>BROLL_TIMELINE_MACRO</span>
+                      <span style="opacity:0.7;">SYNC: "TIMELINE"</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- V1 A-ROLL -->
+                <div class="kai-track">
+                  <div class="kai-track-hdr">
+                    <span class="kai-track-code">V1 · A-ROLL</span>
+                    <span class="kai-track-sub">CAM A · 4K</span>
+                  </div>
+                  <div class="kai-track-lane">
+                    <div class="kai-clip aroll" id="kclip-a1" style="left: 40px; width: 214px;">
+                      <span>AROLL_HOOK_TAKE03</span>
+                      <span style="opacity:0.7;">00:08:11:00</span>
+                    </div>
+                    <div class="kai-clip aroll" id="kclip-a2" style="left: 256px; width: 218px;">
+                      <span>AROLL_SWARM_PITCH</span>
+                      <span style="opacity:0.7;">00:08:12:15</span>
+                    </div>
+                    <div class="kai-clip aroll" id="kclip-a3" style="left: 476px; width: 228px;">
+                      <span>AROLL_ONE_TIMELINE</span>
+                      <span style="opacity:0.7;">00:08:14:22</span>
+                    </div>
+                    <div class="kai-clip aroll" id="kclip-a4" style="left: 706px; width: 350px;">
+                      <span>AROLL_PROOF_CLOSE</span>
+                      <span style="opacity:0.7;">00:08:16:04</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- A1 SFX -->
+                <div class="kai-track">
+                  <div class="kai-track-hdr">
+                    <span class="kai-track-code">A1 · SFX</span>
+                    <span class="kai-track-sub">48KHZ STEM</span>
+                  </div>
+                  <div class="kai-track-lane">
+                    <div class="kai-clip sfx" id="kclip-s1" style="left: 40px; width: 168px;">
+                      <span>SFX_SWOOSH_IN</span>
+                      <span style="opacity:0.7;">-14.0 LUFS</span>
+                    </div>
+                    <div class="kai-clip sfx" id="kclip-s2" style="left: 476px; width: 186px;">
+                      <span>SFX_LOCK_HIT</span>
+                      <span style="opacity:0.7;">BEAT SNAP</span>
+                    </div>
+                    <div class="kai-clip sfx" id="kclip-s3" style="left: 924px; width: 160px;">
+                      <span>SFX_RESOLVE_CHIME</span>
+                      <span style="opacity:0.7;">0dB TAIL</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="station-footer">
+            <span id="kai-foot-status">ANCHORS SNAPPED · 3 RED REVIEW PINS PLACED</span>
+            <span class="artifact-badge" id="kai-art-badge">MASTER.DRT</span>
+          </div>
+        </div>
+
+        <!-- STATION 04: BRANDON · QC GATE (center x = 6300 => left = 5640) -->
+        <div class="station-card" id="st-brandon" style="left: 5640px;">
+          <div class="station-head">
+            <div class="station-head-left">
+              <span class="st-index">04</span>
+              <span class="st-agent">BRANDON</span>
+              <span class="st-divider">/</span>
+              <span class="st-domain">QC GATE</span>
+            </div>
+            <div class="station-head-right">
+              <span>6-PRINCIPLE PRE-PUBLISH AUDIT</span>
+              <span class="st-status-chip" id="brandon-head-chip">AUDITING</span>
+            </div>
+          </div>
+
+          <div class="station-body">
+            <div class="qc-grid">
+              <div class="qc-row" id="qc-row-0">
+                <span class="qc-num">01</span>
+                <div><span class="qc-name">Voice &amp; Cadence Fidelity</span><span class="qc-sub">CREATOR MATCH</span></div>
+                <span class="qc-metric">98.4% MATCH</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-0">PENDING</span></div>
+              </div>
+              <div class="qc-row" id="qc-row-1">
+                <span class="qc-num">02</span>
+                <div><span class="qc-name">Retention Pacing Curve</span><span class="qc-sub">AVG BEAT INTERVAL</span></div>
+                <span class="qc-metric">1.8s AVG CUT</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-1">PENDING</span></div>
+              </div>
+              <div class="qc-row" id="qc-row-2">
+                <span class="qc-num">03</span>
+                <div><span class="qc-name">Broadcast Loudness Mix</span><span class="qc-sub">YOUTUBE SPEC</span></div>
+                <span class="qc-metric">-14.0 LUFS</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-2">PENDING</span></div>
+              </div>
+              <div class="qc-row" id="qc-row-3">
+                <span class="qc-num">04</span>
+                <div><span class="qc-name">Overlay Sync Integrity</span><span class="qc-sub">18 TRACKED ANCHORS</span></div>
+                <span class="qc-metric">0f DRIFT</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-3">PENDING</span></div>
+              </div>
+              <div class="qc-row" id="qc-row-4">
+                <span class="qc-num">05</span>
+                <div><span class="qc-name">Color &amp; Contrast Spec</span><span class="qc-sub">REC.709 / LINEAR V2</span></div>
+                <span class="qc-metric">7.7:1 PASS</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-4">PENDING</span></div>
+              </div>
+              <div class="qc-row" id="qc-row-5">
+                <span class="qc-num">06</span>
+                <div><span class="qc-name">Review Pin Resolution</span><span class="qc-sub">HOOK MARKER QUEUED</span></div>
+                <span class="qc-metric">1 PIN OPEN</span>
+                <div class="qc-chip-wrap"><span class="qc-chip" id="qc-chip-5">PENDING</span></div>
+              </div>
+            </div>
+
+            <!-- Linear V2 Twin-Label Width-Clip Progress Sweep -->
+            <div class="sweep-bar" id="qc-sweep-bar">
+              <div class="sweep-label-light">
+                <span id="qc-sweep-text-light">AUDITING 6 PRINCIPLES...</span>
+                <span id="qc-sweep-pct-light">0%</span>
+              </div>
+              <div class="sweep-fill" id="qc-sweep-fill">
+                <div class="sweep-label-dark" style="width: 1254px;">
+                  <span id="qc-sweep-text-dark">AUDITING 6 PRINCIPLES...</span>
+                  <span id="qc-sweep-pct-dark">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="station-footer">
+            <span>VERDICT: 6/6 PRINCIPLES VERIFIED · READY FOR MASTER REVIEW</span>
+            <span class="artifact-badge" id="brandon-art-badge">QC.PASS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 3 · 2x2 CONVERGENCE (14.00s – 17.00s)
+         ================================================================= -->
+    <section id="scene-converge" class="scene">
+      <div id="conv-camera">
+        <div id="conv-quads">
+          <!-- TL: CALEB -->
+          <div class="quad-station" id="quad-0">
+            <div class="quad-head">
+              <span class="quad-title">01 / CALEB · PACKAGING</span>
+              <span class="quad-state">9.4 LOCKED</span>
+            </div>
+            <div class="quad-preview">
+              <div style="display:flex; justify-content:space-between; font-size:15px; color:#e9edf6;">
+                <span>4 AI Agents Edit One 4K Video</span>
+                <span class="mono" style="color:#34d399;">9.4</span>
+              </div>
+              <div style="height:6px; background:#0c111e; border:1px solid #1c2740;">
+                <div style="width:94%; height:100%; background:#34d399;"></div>
+              </div>
+              <div class="mono" style="font-size:11px; color:#8995b0;">OPT 01: 6.4 · OPT 02: 7.8 · OPT 03: 9.4 LOCKED</div>
+            </div>
+            <div class="quad-foot">
+              <span>ARTIFACT READY</span>
+              <span style="color:#d3dae8;">PACKAGING.LOCK</span>
+            </div>
+          </div>
+
+          <!-- TR: ODA -->
+          <div class="quad-station" id="quad-1">
+            <div class="quad-head">
+              <span class="quad-title">02 / ODA · MOTION</span>
+              <span class="quad-state">RENDERED</span>
+            </div>
+            <div class="quad-preview" style="padding:10px 14px;">
+              <svg viewBox="0 0 680 120" width="100%" height="110">
+                <path d="M 16 102 C 92 102, 118 28, 210 28 C 296 28, 326 84, 412 84 C 498 84, 524 22, 664 46"
+                  fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                <circle cx="210" cy="28" r="4" fill="#a78bfa" />
+                <circle cx="412" cy="84" r="4" fill="#a78bfa" />
+                <circle cx="664" cy="46" r="4" fill="#a78bfa" />
+              </svg>
+            </div>
+            <div class="quad-foot">
+              <span>18 OVERLAYS · 120 BPM</span>
+              <span style="color:#d3dae8;">MOTION.MP4</span>
+            </div>
+          </div>
+
+          <!-- BL: KAI -->
+          <div class="quad-station" id="quad-2">
+            <div class="quad-head">
+              <span class="quad-title">03 / KAI · RESOLVE</span>
+              <span class="quad-state">SYNCED</span>
+            </div>
+            <div class="quad-preview" style="gap:8px;">
+              <div style="display:flex; gap:8px;">
+                <div style="height:22px; width:30%; background:rgba(167,139,250,0.22); border:1px solid rgba(167,139,250,0.45);"></div>
+                <div style="height:22px; width:42%; background:rgba(167,139,250,0.22); border:1px solid rgba(167,139,250,0.45); margin-left:14%;"></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <div style="height:24px; width:24%; background:rgba(56,189,248,0.20); border:1px solid rgba(56,189,248,0.45);"></div>
+                <div style="height:24px; width:28%; background:rgba(56,189,248,0.20); border:1px solid rgba(56,189,248,0.45);"></div>
+                <div style="height:24px; width:44%; background:rgba(56,189,248,0.20); border:1px solid rgba(56,189,248,0.45);"></div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <div style="height:18px; width:22%; background:rgba(52,211,153,0.20); border:1px solid rgba(52,211,153,0.45);"></div>
+                <div style="height:18px; width:28%; background:rgba(52,211,153,0.20); border:1px solid rgba(52,211,153,0.45); margin-left:20%;"></div>
+              </div>
+            </div>
+            <div class="quad-foot">
+              <span>WORD-ANCHOR TIMELINE · 3 PINS</span>
+              <span style="color:#d3dae8;">MASTER.DRT</span>
+            </div>
+          </div>
+
+          <!-- BR: BRANDON -->
+          <div class="quad-station" id="quad-3">
+            <div class="quad-head">
+              <span class="quad-title">04 / BRANDON · QC GATE</span>
+              <span class="quad-state">PASSED</span>
+            </div>
+            <div class="quad-preview" style="gap:7px;">
+              <div class="mono" style="display:flex; justify-content:space-between; font-size:12px;">
+                <span style="color:#c8d1e3;">VOICE / PACING / LOUDNESS</span>
+                <span style="color:#34d399;">-14.0 LUFS · PASS</span>
+              </div>
+              <div class="mono" style="display:flex; justify-content:space-between; font-size:12px;">
+                <span style="color:#c8d1e3;">DRIFT / COLOR / PINS</span>
+                <span style="color:#34d399;">0f DRIFT · PASS</span>
+              </div>
+              <div style="height:18px; background:#f0a8c2; color:#152848; font-size:10.5px; font-weight:500; display:flex; align-items:center; justify-content:space-between; padding:0 10px;" class="mono">
+                <span>6/6 PRINCIPLES VERIFIED</span>
+                <span>PASSED</span>
+              </div>
+            </div>
+            <div class="quad-foot">
+              <span>PRE-PUBLISH AUDIT COMPLETE</span>
+              <span style="color:#d3dae8;">QC.PASS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Converging Vector Lines -->
+        <svg id="conv-vectors-svg" viewBox="0 0 1920 1080">
+          <line id="cvec-0" x1="510" y1="290" x2="960" y2="540" stroke="#36486f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0" />
+          <line id="cvec-1" x1="1410" y1="290" x2="960" y2="540" stroke="#36486f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0" />
+          <line id="cvec-2" x1="510" y1="790" x2="960" y2="540" stroke="#36486f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0" />
+          <line id="cvec-3" x1="1410" y1="790" x2="960" y2="540" stroke="#36486f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0" />
+        </svg>
+
+        <!-- Four Converging Artifact Pills -->
+        <div class="conv-pill" id="cpill-0"><span class="conv-pill-dot" style="background:#34d399;"></span><span>PACKAGING.LOCK</span></div>
+        <div class="conv-pill" id="cpill-1"><span class="conv-pill-dot" style="background:#38bdf8;"></span><span>MOTION.MP4</span></div>
+        <div class="conv-pill" id="cpill-2"><span class="conv-pill-dot" style="background:#a78bfa;"></span><span>MASTER.DRT</span></div>
+        <div class="conv-pill" id="cpill-3"><span class="conv-pill-dot" style="background:#34d399;"></span><span>QC.PASS</span></div>
+
+        <!-- Unified Master Review Hub emerging at center -->
+        <div id="conv-center-hub">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222f4c; padding-bottom:16px;">
+            <span style="font-size:18px; font-weight:500; color:#e9edf6;">Swarm Studio — Master Review</span>
+            <span class="mono" style="font-size:12px; color:#99a5bd; letter-spacing:0.12em;">EP14_MASTER_V3</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0;">
+            <div class="rw-art-chip" style="padding:12px 14px; font-size:12.5px;"><span class="rw-art-dot"></span>PACKAGING.LOCK</div>
+            <div class="rw-art-chip" style="padding:12px 14px; font-size:12.5px;"><span class="rw-art-dot"></span>MOTION.MP4</div>
+            <div class="rw-art-chip" style="padding:12px 14px; font-size:12.5px;"><span class="rw-art-dot"></span>MASTER.DRT</div>
+            <div class="rw-art-chip" style="padding:12px 14px; font-size:12.5px;"><span class="rw-art-dot"></span>QC.PASS</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#090e1a; border:1px solid #283755;">
+            <span class="mono" style="font-size:12px; color:#8995b0; letter-spacing:0.12em;">4 / 4 ARTIFACTS UNIFIED</span>
+            <span class="mono" style="padding:4px 12px; background:#f0a8c2; color:#152848; font-size:11.5px; font-weight:500; letter-spacing:0.12em;">OPEN REVIEW</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 4 · MASTER REVIEW & RE-ANCHOR WORKSTATION (17.00s – 21.20s)
+         ================================================================= -->
+    <section id="scene-review" class="scene">
+      <div id="review-camera">
+        <div class="review-window">
+          <!-- Top Bar -->
+          <div class="rw-topbar">
+            <div class="rw-top-left">
+              <div class="rw-dots">
+                <span class="rw-dot"></span>
+                <span class="rw-dot"></span>
+                <span class="rw-dot"></span>
+              </div>
+              <span class="rw-title">Swarm Studio — Master Review</span>
+              <span class="rw-file-tag">EP14_MASTER_4K.mp4</span>
+            </div>
+            <div class="rw-artifacts-strip">
+              <span class="rw-art-chip"><span class="rw-art-dot"></span>PACKAGING.LOCK</span>
+              <span class="rw-art-chip"><span class="rw-art-dot"></span>MOTION.MP4</span>
+              <span class="rw-art-chip"><span class="rw-art-dot"></span>MASTER.DRT</span>
+              <span class="rw-art-chip"><span class="rw-art-dot"></span>QC.PASS</span>
+            </div>
+          </div>
+
+          <!-- Middle Monitor + Meters -->
+          <div class="rw-workspace">
+            <div class="rw-monitor-wrap">
+              <div class="rw-monitor">
+                <div class="mon-safe-frame">
+                  <span class="mon-corner tl"></span>
+                  <span class="mon-corner tr"></span>
+                  <span class="mon-corner bl"></span>
+                  <span class="mon-corner br"></span>
+                </div>
+                <div class="mon-hud-top">
+                  <span>PROGRAM MONITOR · 3840×2160 · 30.00 FPS</span>
+                  <span class="mon-pin-status" id="mon-pin-status">PIN 00:08:14:22 · OPEN</span>
+                </div>
+
+                <div class="mon-center-graphic">
+                  <div class="mon-overlay-box" id="mon-overlay-box">
+                    <div class="mon-overlay-tag">OVERLAY #04 · HOOK_LOCK_CARD</div>
+                    <div class="mon-overlay-headline">4 AI Agents Edit One 4K Video</div>
+                    <div class="mon-overlay-sub" id="mon-overlay-sub">ANCHOR OFFSET: -12f PENDING</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-transport">
+                <div class="rw-tc-display" id="rw-timecode">00:08:11:10</div>
+                <div class="rw-transport-controls">
+                  <span class="rw-tbtn">&lt;&lt;</span>
+                  <span class="rw-tbtn" style="width:44px; color:#e9edf6;">PLAY</span>
+                  <span class="rw-tbtn">&gt;&gt;</span>
+                </div>
+                <div class="rw-fps-meta">REC.709 · 48KHZ STEREO · -14.0 LUFS</div>
+              </div>
+            </div>
+
+            <!-- Right Telemetry + Live Audio Meters -->
+            <div class="rw-side">
+              <div>
+                <div class="rw-side-title">MASTER AUDIO · STEREO</div>
+                <div class="rw-meters-box">
+                  <div class="meter-col" id="meter-l"></div>
+                  <div class="meter-col" id="meter-r"></div>
+                  <div class="meter-scale">
+                    <span>0 dB</span>
+                    <span>-6 dB</span>
+                    <span>-14 LUFS</span>
+                    <span>-24 dB</span>
+                    <span>-48 dB</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-spec-list">
+                <div class="rw-spec-row">
+                  <span class="rw-spec-k">OVERLAYS</span>
+                  <span class="rw-spec-v" id="rw-spec-ov">18 LINKED</span>
+                </div>
+                <div class="rw-spec-row">
+                  <span class="rw-spec-k">HOOK DELTA</span>
+                  <span class="rw-spec-v" id="rw-spec-delta">-12f PIN</span>
+                </div>
+                <div class="rw-spec-row">
+                  <span class="rw-spec-k">FRAME DRIFT</span>
+                  <span class="rw-spec-v" id="rw-spec-drift" style="color:#fbbf24;">PENDING</span>
+                </div>
+                <div class="rw-spec-row">
+                  <span class="rw-spec-k">LOUDNESS</span>
+                  <span class="rw-spec-v" style="color:#34d399;">-14.0 LUFS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lower Multi-Track Timeline -->
+          <div class="rw-timeline">
+            <div class="rw-ruler">
+              <div class="rw-ruler-ticks">
+                <span class="rw-tick-lbl" style="left: 40px;">00:08:10:00</span>
+                <span class="rw-tick-lbl" style="left: 330px;">00:08:12:00</span>
+                <span class="rw-tick-lbl" style="left: 650px; color:#e9edf6;">00:08:14:22</span>
+                <span class="rw-tick-lbl" style="left: 980px;">00:08:16:00</span>
+                <span class="rw-tick-lbl" style="left: 1290px;">00:08:18:00</span>
+              </div>
+            </div>
+
+            <div class="rw-tracks-wrap">
+              <!-- Playhead & Red Hook Pin span all tracks -->
+              <div id="rw-hook-pin" style="left: 836px;"></div>
+              <div id="rw-playhead" style="left: 480px;"></div>
+
+              <!-- V3 OVERLAYS (18 tracked overlay markers) -->
+              <div class="rw-track">
+                <div class="rw-track-lbl"><span>V3</span><span>OVERLAYS</span></div>
+                <div class="rw-track-lane" id="rw-v3-lane"></div>
+              </div>
+
+              <!-- V2 B-ROLL -->
+              <div class="rw-track">
+                <div class="rw-track-lbl"><span>V2</span><span>B-ROLL</span></div>
+                <div class="rw-track-lane">
+                  <div class="rw-clip v2" style="left: 240px; width: 320px;">BROLL_AGENT_DISPATCH</div>
+                  <div class="rw-clip v2 rw-ripple" style="left: 710px; width: 340px;">BROLL_SWARM_QUAD</div>
+                  <div class="rw-clip v2 rw-ripple" style="left: 1120px; width: 280px;">BROLL_QC_VERIFY</div>
+                </div>
+              </div>
+
+              <!-- V1 A-ROLL -->
+              <div class="rw-track">
+                <div class="rw-track-lbl"><span>V1</span><span>A-ROLL</span></div>
+                <div class="rw-track-lane">
+                  <div class="rw-clip v1" id="rw-aroll-hook" style="left: 40px; width: 648px;">EP14_AROLL_HOOK_LOCK · 4K</div>
+                  <div class="rw-clip v1 rw-ripple" style="left: 694px; width: 730px;">EP14_AROLL_BODY_MASTER · 4K</div>
+                </div>
+              </div>
+
+              <!-- A1 MASTER MIX with 140-peak SVG waveform + 0.00 dB rubber-band -->
+              <div class="rw-track">
+                <div class="rw-track-lbl"><span>A1</span><span>MIX -14</span></div>
+                <div class="rw-track-lane">
+                  <div class="rw-clip a1" style="left: 40px; width: 1384px; padding: 0;">
+                    <svg id="rw-mix-wave" viewBox="0 0 1384 38" width="1384" height="38" style="width:100%; height:100%;"></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Review Pin Popover -->
+          <div id="rw-pin-popover">
+            <div class="pop-head">
+              <span class="pop-tc">
+                <span class="pop-red-dot" id="pop-dot"></span>
+                <span>00:08:14:22</span>
+              </span>
+              <span class="pop-tag">HOOK REVIEW PIN</span>
+            </div>
+            <div class="pop-note">Tighten hook -12f</div>
+            <div class="pop-sub">Ripple A-roll + re-anchor 18 motion overlays</div>
+            <div class="pop-actions">
+              <div id="apply-reanchor-btn">Apply &amp; Re-anchor</div>
+            </div>
+          </div>
+
+          <!-- Bottom Blossom Twin-Label Progress Sweep -->
+          <div class="rw-footer-sweep">
+            <div class="sweep-bar" id="reanchor-sweep-bar">
+              <div class="sweep-label-light">
+                <span id="ra-text-light">READY · 1 HOOK REVIEW PIN AT 00:08:14:22</span>
+                <span id="ra-right-light">18 OVERLAYS</span>
+              </div>
+              <div class="sweep-fill" id="ra-sweep-fill">
+                <div class="sweep-label-dark" style="width: 1590px;">
+                  <span id="ra-text-dark">RE-ANCHORING 18 OVERLAYS</span>
+                  <span id="ra-right-dark">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sleek Arrow Cursor -->
+          <svg id="review-cursor" viewBox="0 0 28 28">
+            <path d="M4 2.5 L4 22.5 L9.8 17.2 L14.2 25.5 L17.3 23.9 L12.9 15.6 L20.8 15.6 Z"
+              fill="#e9edf6" stroke="#070b16" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 5 · QUIET TITLE CARD (21.20s – 23.40s)
+         ================================================================= -->
+    <section id="scene-title" class="scene">
+      <div id="title-card-text">Four agents. One timeline.</div>
+    </section>
+
+    <!-- =================================================================
+         ACT 6 · OPERATOROS EMBLEM + /ship_ LOCKUP (23.40s – 26.00s)
+         ================================================================= -->
+    <section id="scene-outro" class="scene">
+      <div id="outro-lockup">
+        <div class="outro-brand-row">
+          <!-- Precision Geometric OperatorOS Emblem (4 converging nodes → 1 timeline) -->
+          <svg width="76" height="76" viewBox="0 0 76 76" fill="none">
+            <!-- Outer chamfered cobalt-white aperture -->
+            <path d="M 16 4 L 60 4 L 72 16 L 72 60 L 60 72 L 16 72 L 4 60 L 4 16 Z"
+              stroke="#36486f" stroke-width="1.6" fill="#0b1120" />
+            <!-- Converging 4-agent rails -->
+            <path d="M 19 21 L 31 33 M 57 21 L 45 33 M 19 55 L 31 43 M 57 55 L 45 43"
+              stroke="#8995b0" stroke-width="1.6" stroke-linecap="square" />
+            <!-- Four agent nodes -->
+            <rect x="14" y="16" width="8" height="8" fill="#c8d1e3" />
+            <rect x="54" y="16" width="8" height="8" fill="#c8d1e3" />
+            <rect x="14" y="52" width="8" height="8" fill="#c8d1e3" />
+            <rect x="54" y="52" width="8" height="8" fill="#c8d1e3" />
+            <!-- Central unified timeline bar -->
+            <rect x="24" y="34.5" width="28" height="7" fill="#e9edf6" />
+          </svg>
+          <span class="outro-wordmark">OperatorOS</span>
+        </div>
+        <div class="outro-command">
+          <span>/ship</span><span class="outro-underscore">_</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shallow Matte Vignette -->
+    <div id="vignette"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

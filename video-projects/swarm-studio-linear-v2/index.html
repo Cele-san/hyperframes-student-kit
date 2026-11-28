@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swarm Studio — Linear V2</title>
+<style>
+  @font-face { font-family: 'Geist'; font-weight: 400; src: url('assets/fonts/Geist-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Geist'; font-weight: 500; src: url('assets/fonts/Geist-500.woff2') format('woff2'); }
+  @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/Geist-600.woff2') format('woff2'); }
+  @font-face { font-family: 'Geist Mono'; font-weight: 400; src: url('assets/fonts/GeistMono-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Geist Mono'; font-weight: 500; src: url('assets/fonts/GeistMono-500.woff2') format('woff2'); }
+
+  :root {
+    --bg: #070b16; --code-bg: #050811; --deep: #04070e;
+    --text: #e9edf6; --title: #b8c2d6; --pill-text: #d3dae8; --bright2: #c8d1e3;
+    --code-hi: #99a5bd; --dim: #8995b0; --ph: #6a748e; --ghost: #5b6580;
+    --st-top: #131c30; --st-bot: #0f1726; --st-border: #36486f; --hair: #283755; --faint: #1c2740;
+    --border: #222f4c; --well: #0c111e; --surf2: #141f37; --pill-border: #2c3c5e; --bubble: #1b2742; --circle: #2a3a5e;
+    --blossom: #f0a8c2; --fill-text: #152848;
+    --red: #eb5757; --cyan: #4cc9e0; --yellow: #f2c94c; --green: #4cc38a;
+    --glint: inset 0 1px 0 rgba(210,226,255,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; background: var(--bg); overflow: hidden; }
+  body { font-family: 'Geist', sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'Geist Mono', monospace; }
+  #stage { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  .scene { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  .cam { position: absolute; inset: 0; transform-origin: 960px 540px; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(7,11,22,0) 52%, rgba(0,0,0,0.62) 100%); z-index: 50; }
+
+  /* ============ ACT 1 — ISOMETRIC BLUEPRINT ============ */
+  #persp1 { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 42%; }
+  #plane1 { position: absolute; left: 160px; top: 60px; width: 1600px; height: 1000px; transform-origin: 800px 500px;
+    transform-style: flat;
+    background: radial-gradient(ellipse 62% 60% at 50% 50%, #0e1628 0%, #0a1121 46%, rgba(7,11,22,0) 100%); }
+  #rails1 { position: absolute; left: 0; top: 0; }
+  .bp { position: absolute; background: linear-gradient(180deg, var(--st-top), var(--st-bot));
+    border: 1px solid var(--st-border); box-shadow: var(--glint), 0 30px 80px rgba(0,0,0,0.55); }
+  #src { left: 520px; top: 350px; width: 560px; height: 300px; }
+  .bp-h { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+    border-bottom: 1px solid var(--hair); font: 500 13px 'Geist Mono'; letter-spacing: 0.14em; color: var(--bright2); text-transform: uppercase; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; font: 500 12px 'Geist Mono';
+    letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
+  .chip i { width: 7px; height: 7px; display: block; }
+  .chip.green { color: var(--green); border-color: rgba(76,195,138,0.38); background: rgba(76,195,138,0.08); }
+  .chip.green i { background: var(--green); }
+  .chip.cyan { color: var(--cyan); border-color: rgba(76,201,224,0.38); background: rgba(76,201,224,0.08); }
+  .chip.cyan i { background: var(--cyan); }
+  .chip.idle { color: var(--ghost); border-color: var(--hair); background: rgba(12,17,30,0.6); }
+  .chip.idle i { background: var(--circle); }
+  #src-name { padding: 20px 20px 4px; font: 500 25px 'Geist Mono'; color: var(--text); letter-spacing: 0.01em; white-space: nowrap; }
+  #src-meta { padding: 0 20px; font: 400 13px 'Geist Mono'; color: var(--dim); letter-spacing: 0.06em; }
+  #src-film { display: flex; gap: 6px; padding: 18px 20px 8px; }
+  #src-film b { width: 46px; height: 26px; background: #16213a; border: 1px solid var(--hair); display: block; }
+  #src-wave { margin: 4px 20px 0; display: block; }
+  #src-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-top: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+    font: 500 12px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ph); }
+  #cmd { left: 520px; top: 288px; width: 560px; height: 58px; background: var(--well); display: flex; align-items: center; padding: 0 8px 0 18px; }
+  #cmd .pr { font: 500 20px 'Geist Mono'; color: var(--ph); margin-right: 12px; }
+  #cmd-text { font: 500 21px 'Geist Mono'; color: var(--text); white-space: pre; }
+  .beam { display: inline-block; width: 2px; height: 26px; background: var(--blossom); margin-left: 2px; vertical-align: middle; }
+  #cmd-line { display: flex; align-items: center; flex: 1; }
+  #cmd-run { width: 48px; height: 40px; background: var(--circle); display: flex; align-items: center; justify-content: center; }
+  #cmd-run svg path { stroke: var(--bright2); }
+  .node { position: absolute; width: 240px; height: 96px; margin-left: -120px; margin-top: -48px; }
+  .node .nm { padding: 16px 18px 2px; font: 500 20px 'Geist Mono'; letter-spacing: 0.14em; }
+  .node .rl { padding: 0 18px; font: 400 12px 'Geist Mono'; letter-spacing: 0.14em; color: var(--ph); }
+  .node .chip { position: absolute; right: 12px; top: 14px; height: 22px; font-size: 11px; padding: 0 8px; }
+
+  /* ============ STATIONS (shared) ============ */
+  .st { position: absolute; left: 50%; top: 50%; width: 1120px; height: 600px; margin-left: -560px; margin-top: -300px;
+    background: linear-gradient(180deg, var(--st-top), var(--st-bot)); border: 1px solid var(--st-border);
+    box-shadow: var(--glint), 0 40px 120px rgba(0,0,0,0.55); }
+  .st .glow { position: absolute; inset: -1px; pointer-events: none; opacity: 0;
+    box-shadow: 0 0 0 1px rgba(240,168,194,0.35), 0 0 46px rgba(240,168,194,0.26); }
+  .st-h { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px;
+    border-bottom: 1px solid var(--hair); }
+  .st-id { font: 500 15px 'Geist Mono'; letter-spacing: 0.14em; color: var(--bright2); text-transform: uppercase; white-space: nowrap; }
+  .st-id span { color: var(--ph); }
+  .st-b { position: absolute; left: 0; right: 0; top: 64px; bottom: 56px; padding: 26px 30px; }
+  .st-f { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-top: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 30px;
+    font: 500 12px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ph); text-transform: uppercase; }
+  .outwrap { display: flex; align-items: center; gap: 12px; }
+  .outchip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 5px;
+    background: var(--surf2); border: 1px solid var(--pill-border); color: var(--pill-text);
+    font: 500 13px 'Geist Mono'; letter-spacing: 0.06em; }
+  .outchip b { width: 8px; height: 10px; border: 1px solid var(--dim); display: block; }
+
+  /* S1 rubric */
+  .rub-h, .rub-r { display: grid; grid-template-columns: 56px 1fr 118px 118px 236px; align-items: center; }
+  .rub-h { height: 34px; font: 500 12px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ph); border-bottom: 1px solid var(--hair); }
+  .rub-r { height: 104px; border-bottom: 1px solid var(--faint); }
+  .rub-r .ix { font: 500 16px 'Geist Mono'; color: var(--dim); }
+  .rub-r .tt { font: 400 22px 'Geist'; color: var(--pill-text); white-space: nowrap; }
+  .rub-r .sub { font: 400 18px 'Geist Mono'; color: var(--code-hi); }
+  .sc { position: relative; height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 12px; }
+  .sc .v { width: 56px; flex-shrink: 0; font: 500 26px 'Geist Mono'; color: var(--text); font-variant-numeric: tabular-nums; }
+  .sc .trk { width: 120px; height: 6px; background: var(--faint); position: relative; }
+  .sc .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
+  .lockfill { position: absolute; inset: 0; background: var(--blossom); display: flex; align-items: center; padding: 0 12px;
+    font: 500 22px 'Geist Mono'; color: var(--fill-text); letter-spacing: 0.06em; white-space: nowrap; clip-path: inset(0 100% 0 0); }
+
+  /* S2 motion */
+  .mo { display: flex; gap: 28px; }
+  .graph { position: relative; width: 640px; height: 392px; background: var(--well); border: 1px solid var(--border); }
+  .graph .lbl { position: absolute; font: 500 12px 'Geist Mono'; letter-spacing: 0.1em; color: var(--dim); }
+  .occ { width: 392px; }
+  .occ .ttl { font: 500 12px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ph); margin-bottom: 18px; }
+  .occ-row { display: flex; align-items: center; height: 30px; margin-bottom: 10px; }
+  .occ-row .rn { width: 60px; font: 500 12px 'Geist Mono'; letter-spacing: 0.1em; color: var(--dim); }
+  .occ-row .cells { display: flex; gap: 4px; }
+  .occ-row .cells b { width: 23px; height: 26px; display: block; border: 1px solid var(--faint); background: var(--well); }
+  .occ-beats { display: flex; gap: 4px; margin-left: 60px; font: 400 10px 'Geist Mono'; color: var(--ghost); }
+  .occ-beats span { width: 23px; text-align: center; }
+  .cue { margin-top: 26px; border-top: 1px solid var(--hair); padding-top: 16px; font: 400 14px 'Geist Mono'; color: var(--code-hi); line-height: 26px; letter-spacing: 0.04em; }
+  .cue em { font-style: normal; color: var(--text); font-weight: 500; }
+
+  /* S3 resolve timeline */
+  .tl { position: relative; width: 1060px; height: 380px; }
+  .tl .lab { position: absolute; left: 0; width: 120px; font: 500 12px 'Geist Mono'; letter-spacing: 0.1em; color: var(--dim); display: flex; align-items: center; }
+  .tl .area { position: absolute; left: 120px; right: 0; }
+  .ruler { top: 0; height: 30px; border-bottom: 1px solid var(--hair); }
+  .ruler span { position: absolute; top: 6px; font: 400 11px 'Geist Mono'; color: var(--ph); }
+  .ruler i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--hair); }
+  .track { height: 84px; background: var(--well); border-bottom: 1px solid var(--faint); }
+  .wchip { position: absolute; top: 40px; height: 28px; padding: 0 9px; border-radius: 4px; background: var(--surf2); border: 1px solid var(--pill-border);
+    font: 500 13px 'Geist Mono'; color: var(--pill-text); display: flex; align-items: center; white-space: nowrap; }
+  .anchor { position: absolute; top: 68px; height: 266px; width: 0; border-left: 1px dashed var(--hair); }
+  .anchor b { position: absolute; left: -1px; top: 0; width: 1px; height: 100%; background: var(--bright2); opacity: 0; display: block; }
+  .clip { position: absolute; height: 64px; border: 1px solid; border-radius: 3px; overflow: hidden; }
+  .clip .cl { position: absolute; left: 8px; top: 6px; font: 500 11px 'Geist Mono'; letter-spacing: 0.04em; color: var(--bright2); white-space: nowrap; }
+  .clip svg { position: absolute; left: 0; bottom: 4px; }
+  .clip.a { background: var(--bubble); border-color: var(--st-border); }
+  .clip.b { background: #213052; border-color: #3b4f7a; }
+  .clip.s { background: #172238; border-color: var(--pill-border); }
+  .pin { position: absolute; top: 12px; width: 0; }
+  .pin .hd { position: absolute; left: -7px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(235,87,87,0.22); }
+  .pin .stem { position: absolute; left: -1px; top: 14px; width: 2px; height: 308px; background: rgba(235,87,87,0.5); }
+  .playhead { position: absolute; top: 0; width: 1px; height: 334px; background: var(--bright2); }
+  .playhead::before { content: ''; position: absolute; left: -6px; top: 0; width: 13px; height: 10px; background: var(--bright2); clip-path: polygon(0 0,100% 0,50% 100%); }
+  .tlmeta { position: absolute; left: 0; bottom: 0; font: 400 13px 'Geist Mono'; color: var(--code-hi); letter-spacing: 0.08em; }
+
+  /* S4 QC */
+  .qc-r { display: grid; grid-template-columns: 52px 300px 1fr 40px; align-items: center; height: 50px; border-bottom: 1px solid var(--faint); }
+  .qc-r .ix { font: 500 13px 'Geist Mono'; color: var(--ph); }
+  .qc-r .nm { font: 500 18px 'Geist Mono'; letter-spacing: 0.08em; color: var(--text); white-space: nowrap; }
+  .qc-r .dt { font: 400 14px 'Geist Mono'; color: var(--dim); letter-spacing: 0.04em; }
+  .cbx { width: 28px; height: 28px; border: 1px solid var(--st-border); position: relative; }
+  .cbx .bgk { position: absolute; inset: -1px; border: 1px solid var(--green); background: rgba(76,195,138,0.12); opacity: 0; }
+  .cbx svg { position: absolute; left: 3px; top: 3px; }
+  .verdict { position: relative; margin-top: 22px; height: 62px; border: 1px solid var(--st-border); }
+  .verdict .base, .verdict .fl span { position: absolute; left: 0; top: 0; width: 1058px; height: 60px; display: flex; align-items: center; padding: 0 22px;
+    font: 500 19px 'Geist Mono'; letter-spacing: 0.14em; white-space: nowrap; }
+  .verdict .base { color: var(--dim); }
+  .verdict .fl { position: absolute; left: 0; top: 0; height: 60px; width: 0; overflow: hidden; background: var(--blossom); }
+  .verdict .fl span { color: var(--fill-text); }
+
+  /* ============ ACT 2 — RAIL ============ */
+  #persp2 { position: absolute; inset: 0; perspective: 2000px; perspective-origin: 50% 48%; }
+  #world2 { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .bus { position: absolute; left: 50%; top: 50%; height: 2px; background: #1a2440; }
+  .junc { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 1px solid var(--st-border); background: var(--well); }
+  .junc span { position: absolute; top: 20px; left: -20px; width: 54px; text-align: center; font: 500 12px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ghost); }
+  #hud2 { position: absolute; left: 0; right: 0; top: 0; height: 100px; }
+  #hud2 .l { position: absolute; left: 64px; top: 52px; font: 500 14px 'Geist Mono'; letter-spacing: 0.16em; color: var(--ph); }
+  #hud2 .r { position: absolute; right: 64px; top: 48px; display: flex; gap: 10px; }
+  #hud2 .r div { width: 74px; height: 26px; border: 1px solid var(--hair); font: 500 11px 'Geist Mono'; letter-spacing: 0.12em; color: var(--ghost);
+    display: flex; align-items: center; justify-content: center; }
+
+  /* ============ ACT 3 — QUAD ============ */
+  #persp3 { position: absolute; inset: 0; perspective: 2000px; perspective-origin: 50% 48%; }
+  #world3 { position: absolute; inset: 0; transform-style: preserve-3d; }
+  #master { position: absolute; left: 630px; top: 360px; width: 660px; height: 360px; border-radius: 18px;
+    background: linear-gradient(180deg, #121b2e, var(--well)); border: 1px solid #25334f; box-shadow: 0 30px 90px rgba(0,0,0,0.6); overflow: hidden; }
+  #master .mh { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--faint); }
+  #master .mh .t { font: 500 18px 'Geist'; color: var(--text); }
+  #master .mh .t span { font: 400 12px 'Geist Mono'; color: var(--dim); margin-left: 10px; letter-spacing: 0.1em; }
+  #master .chip { border-radius: 5px; height: 24px; }
+  #mvp { position: absolute; left: 22px; top: 78px; width: 300px; height: 169px; background: var(--code-bg); border: 1px solid var(--faint); border-radius: 8px; overflow: hidden; }
+  #mvp .safe { position: absolute; left: 10%; top: 10%; right: 10%; bottom: 10%; border: 1px dashed #1a2440; }
+  #mvp .lt { position: absolute; left: 30px; bottom: 34px; width: 120px; height: 8px; background: var(--bubble); }
+  #mvp .lt2 { position: absolute; left: 30px; bottom: 22px; width: 80px; height: 6px; background: #151f36; }
+  #mscrub { position: absolute; left: 22px; top: 262px; width: 300px; height: 4px; background: var(--faint); border-radius: 2px; }
+  #mscrub b { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--dim); border-radius: 2px; display: block; }
+  #mfoot { position: absolute; left: 22px; bottom: 22px; font: 400 12px 'Geist Mono'; color: var(--ph); letter-spacing: 0.1em; }
+  .slot { position: absolute; left: 344px; width: 294px; height: 44px; border: 1px dashed var(--border); border-radius: 6px; }
+  .flyer { position: absolute; left: 0; top: 0; width: 294px; height: 44px; border-radius: 6px; background: var(--surf2); border: 1px solid var(--pill-border);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; font: 500 14px 'Geist Mono'; letter-spacing: 0.06em; color: var(--pill-text);
+    transform-origin: 50% 50%; box-shadow: 0 14px 40px rgba(0,0,0,0.45); white-space: nowrap; }
+  .flyer b { width: 9px; height: 11px; border: 1px solid var(--dim); display: block; }
+  .flyer .ok { margin-left: auto; width: 7px; height: 7px; background: var(--green); opacity: 0; }
+
+  /* ============ ACT 4 — PLAYER ============ */
+  #player { position: absolute; left: 200px; top: 100px; width: 1520px; height: 880px; border-radius: 20px;
+    background: linear-gradient(180deg, #141e33, #0b101c); border: 1px solid var(--border); box-shadow: 0 40px 120px rgba(0,0,0,0.6); }
+  #player .ph { position: absolute; left: 0; right: 0; top: 0; height: 66px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; border-bottom: 1px solid var(--faint); }
+  #player .ph .t { font: 500 21px 'Geist'; color: var(--text); }
+  #player .ph .t span { font: 400 13px 'Geist Mono'; color: var(--dim); margin-left: 14px; letter-spacing: 0.08em; }
+  #tc { font: 500 24px 'Geist Mono'; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  #tc span { font: 400 12px 'Geist Mono'; color: var(--ph); margin-left: 12px; letter-spacing: 0.1em; }
+  #vp { position: absolute; left: 40px; top: 90px; width: 960px; height: 540px; background: var(--code-bg); border: 1px solid var(--faint); border-radius: 10px; overflow: hidden; }
+  #vp .safe { position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; border: 1px dashed #18223a; }
+  #vp .safe2 { position: absolute; left: 10%; top: 10%; right: 10%; bottom: 10%; border: 1px dashed #141d33; }
+  .ovl { position: absolute; border: 1px dashed var(--st-border); }
+  .ovl .ol { position: absolute; left: 0; top: -22px; font: 500 11px 'Geist Mono'; letter-spacing: 0.1em; color: var(--dim); white-space: nowrap; }
+  .ovl .ln { position: absolute; left: 14px; height: 10px; background: var(--bubble); }
+  #side { position: absolute; left: 1032px; top: 90px; width: 448px; height: 540px; border: 1px solid var(--faint); border-radius: 12px; background: rgba(12,17,30,0.6); overflow: hidden; }
+  #side .sh { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--faint);
+    font: 500 17px 'Geist'; color: var(--text); }
+  #side .sh span { font: 500 12px 'Geist Mono'; color: var(--dim); }
+  .note { position: relative; padding: 16px 20px; border-bottom: 1px solid var(--faint); }
+  .note .sel { position: absolute; inset: 0; background: var(--bubble); opacity: 0; }
+  .note .row { position: relative; display: flex; align-items: center; gap: 12px; }
+  .note .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .note .ntc { font: 500 13px 'Geist Mono'; color: var(--code-hi); letter-spacing: 0.04em; }
+  .note .nt { font: 400 16px 'Geist'; color: var(--pill-text); white-space: nowrap; }
+  .note .res { margin-left: auto; font: 500 11px 'Geist Mono'; letter-spacing: 0.1em; color: var(--green); opacity: 0; }
+  .note .exp { position: relative; height: 0; overflow: hidden; }
+  .note .who { font: 400 12px 'Geist Mono'; color: var(--ph); letter-spacing: 0.12em; margin: 14px 0 14px 22px; }
+  #apply { position: relative; margin-left: 22px; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 8px;
+    background: var(--circle); font: 500 15px 'Geist'; color: var(--text); white-space: nowrap; }
+  #applyFill { position: absolute; inset: 0; border-radius: 8px; background: var(--blossom); color: var(--fill-text); display: flex; align-items: center; padding: 0 18px; opacity: 0; }
+  #sweep { position: relative; margin: 14px 0 0 22px; width: 380px; height: 44px; border: 1px solid var(--st-border); border-radius: 6px; overflow: hidden; opacity: 0; }
+  #sweep .lb, #sweep .fill .lb { position: absolute; left: 0; top: 0; width: 378px; height: 42px; display: flex; align-items: center; padding: 0 16px;
+    font: 500 14px 'Geist Mono'; letter-spacing: 0.1em; white-space: nowrap; }
+  #sweep > .lb { color: var(--text); }
+  #sweep .fill { position: absolute; left: 0; top: 0; height: 42px; width: 0; overflow: hidden; background: var(--blossom); }
+  #sweep .fill .lb { color: var(--fill-text); }
+  #scrub { position: absolute; left: 40px; top: 660px; width: 1440px; height: 180px; }
+  #scrub .tcs span { position: absolute; top: 0; font: 400 12px 'Geist Mono'; color: var(--ph); }
+  #scrub .ticks { position: absolute; left: 0; right: 0; top: 30px; height: 14px; }
+  #scrub .ticks b { position: absolute; top: 0; width: 2px; height: 12px; background: var(--ghost); display: block; }
+  #wave { position: absolute; left: 0; top: 64px; }
+  .spin { position: absolute; top: 46px; width: 0; }
+  .spin .hd { position: absolute; left: -8px; top: 0; width: 16px; height: 16px; border-radius: 50%; }
+  .spin .stem { position: absolute; left: -1px; top: 16px; width: 2px; height: 100px; }
+  #sph { position: absolute; top: 40px; width: 2px; height: 128px; margin-left: -1px; background: var(--text); }
+  #sph::before { content: ''; position: absolute; left: -6px; top: -2px; width: 14px; height: 10px; background: var(--text); clip-path: polygon(0 0,100% 0,50% 100%); }
+
+  #cursor { position: absolute; left: 0; top: 0; width: 28px; height: 34px; z-index: 60; opacity: 0; transform-origin: 3px 3px; }
+
+  /* ============ ACT 5/6 — RESTS ============ */
+  #deep { position: absolute; inset: 0; background: var(--deep); opacity: 0; }
+  #title { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+    font: 500 76px 'Geist'; letter-spacing: -0.01em; color: var(--title); opacity: 0; white-space: nowrap; }
+  #logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+  #logo .row { display: flex; align-items: center; gap: 30px; }
+  #logo .wm { font: 600 64px 'Geist'; letter-spacing: -0.02em; color: var(--text); }
+  #logo .sub { margin-top: 26px; font: 500 22px 'Geist Mono'; letter-spacing: 0.08em; color: var(--dim); }
+  #logo .sub span { color: var(--blossom); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ===================== ACT 1 ===================== -->
+  <div id="act1" class="scene">
+    <div id="cam1" class="cam">
+      <div id="persp1">
+        <div id="plane1">
+          <svg id="rails1" width="1600" height="1000" viewBox="0 0 1600 1000"></svg>
+          <div id="cmd" class="bp">
+            <div id="cmd-line"><span class="pr">›</span><span id="cmd-text"></span><span id="cmd-caret" class="beam"></span></div>
+            <div id="cmd-run"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M15 4v6H5m3-3l-3 3 3 3" fill="none" stroke-width="1.8"/></svg></div>
+          </div>
+          <div id="src" class="bp">
+            <div class="bp-h"><span>Source · Raw</span><span class="chip green"><i></i>Ingested</span></div>
+            <div id="src-name">EP14_RAW_4K.mov · 47m 12s</div>
+            <div id="src-meta">3840×2160 · 23.976 FPS · 2 AUDIO</div>
+            <div id="src-film"></div>
+            <svg id="src-wave" width="520" height="34"></svg>
+            <div id="src-foot"><span>DISPATCH → 4 AGENTS</span><span id="src-state">STANDBY</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ACT 2 ===================== -->
+  <div id="act2" class="scene">
+    <div id="cam2" class="cam">
+      <div id="persp2"><div id="world2"></div></div>
+    </div>
+    <div id="hud2">
+      <div class="l">/SHIP EP14 · SWARM</div>
+      <div class="r"><div>CALEB</div><div>ODA</div><div>KAI</div><div>BRANDON</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== ACT 3 ===================== -->
+  <div id="act3" class="scene">
+    <div id="cam3" class="cam">
+      <div id="persp3"><div id="world3"></div></div>
+      <div id="master">
+        <div class="mh"><div class="t">Master review<span>EP14</span></div><span id="mstat" class="chip idle"><i></i>0/4 inputs</span></div>
+        <div id="mvp"><div class="safe"></div><div class="lt"></div><div class="lt2"></div></div>
+        <div id="mscrub"><b></b></div>
+        <div id="mfoot">00:08:14:22 · 3 NOTES</div>
+        <div class="slot" style="top:78px"></div><div class="slot" style="top:132px"></div>
+        <div class="slot" style="top:186px"></div><div class="slot" style="top:240px"></div>
+      </div>
+      <div id="flyers"></div>
+    </div>
+  </div>
+
+  <!-- ===================== ACT 4 ===================== -->
+  <div id="act4" class="scene">
+    <div id="cam4" class="cam">
+      <div id="player">
+        <div class="ph"><div class="t">Master review<span>EP14 · v3 · 4 agents</span></div><div id="tc"><b id="tcv">00:08:09:06</b><span>30 FPS</span></div></div>
+        <div id="vp">
+          <div class="safe"></div><div class="safe2"></div>
+          <div class="ovl" id="ov1" style="left:70px; top:404px; width:380px; height:76px;"><div class="ol">OVL 07 · LOWER THIRD</div><div class="ln" style="top:18px;width:220px"></div><div class="ln" style="top:42px;width:140px;background:#151f36"></div></div>
+          <div class="ovl" id="ov2" style="left:640px; top:70px; width:250px; height:58px;"><div class="ol">OVL 08 · TAG</div><div class="ln" style="top:23px;width:150px"></div></div>
+          <div class="ovl" id="ov3" style="left:380px; top:210px; width:220px; height:110px;"><div class="ol">OVL 09 · CALLOUT</div><div class="ln" style="top:26px;width:150px"></div><div class="ln" style="top:52px;width:110px;background:#151f36"></div><div class="ln" style="top:74px;width:130px;background:#151f36"></div></div>
+        </div>
+        <div id="side">
+          <div class="sh">Review notes<span id="openc">3 OPEN</span></div>
+          <div class="note" id="n1"><div class="sel"></div><div class="row"><i class="dot" style="background:var(--yellow)"></i><span class="ntc">00:07:32</span><span class="nt">Lift B-roll −2 dB</span></div></div>
+          <div class="note" id="n2"><div class="sel"></div><div class="row"><i class="dot" id="n2dot" style="background:var(--red)"></i><span class="ntc">00:08:14</span><span class="nt">Tighten hook −12f</span><span class="res" id="n2res">RESOLVED</span></div>
+            <div class="exp" id="n2exp">
+              <div class="who">BRANDON · QC GATE</div>
+              <div id="apply">Apply &amp; Re-anchor<div id="applyFill">Apply &amp; Re-anchor</div></div>
+              <div id="sweep"><div class="lb" id="swl">RE-ANCHORING 18 OVERLAYS</div><div class="fill" id="swf"><div class="lb" id="swl2">RE-ANCHORING 18 OVERLAYS</div></div></div>
+            </div>
+          </div>
+          <div class="note" id="n3"><div class="sel"></div><div class="row"><i class="dot" style="background:var(--cyan)"></i><span class="ntc">00:10:48</span><span class="nt">Caption kerning</span></div></div>
+        </div>
+        <div id="scrub">
+          <div class="tcs" id="stcs"></div>
+          <div class="ticks" id="sticks"></div>
+          <svg id="wave" width="1440" height="96"></svg>
+          <div class="spin" id="p1"><div class="stem" style="background:rgba(242,201,76,0.45)"></div><div class="hd" style="background:var(--yellow)"></div></div>
+          <div class="spin" id="p2"><div class="stem" id="p2s" style="background:rgba(235,87,87,0.5)"></div><div class="hd" id="p2h" style="background:var(--red)"></div></div>
+          <div class="spin" id="p3"><div class="stem" style="background:rgba(76,201,224,0.45)"></div><div class="hd" style="background:var(--cyan)"></div></div>
+          <div id="sph"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ACT 5 / 6 ===================== -->
+  <div id="deep"></div>
+  <div id="title">Four agents. One timeline.</div>
+  <div id="logo">
+    <div class="row">
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+        <rect x="8" y="8" width="32" height="32" stroke="#e9edf6" stroke-width="3"/>
+        <rect x="56" y="8" width="32" height="32" stroke="#e9edf6" stroke-width="3"/>
+        <rect x="8" y="56" width="32" height="32" stroke="#e9edf6" stroke-width="3"/>
+        <rect x="56" y="56" width="32" height="32" stroke="#e9edf6" stroke-width="3"/>
+        <rect x="0" y="46.5" width="96" height="3" fill="#e9edf6"/>
+      </svg>
+      <div class="wm">OperatorOS</div>
+    </div>
+    <div class="sub">/ship<span>_</span></div>
+  </div>
+
+  <div id="vignette"></div>
+  <svg id="cursor" viewBox="0 0 28 34"><path d="M3 3 L3 27 L9.5 21 L14 31 L18 29.2 L13.6 19.6 L22 19.6 Z" fill="#e9edf6" stroke="#070b16" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+(() => {
+  const DURATION = 26.0;
+  const RENDER_MODE = /render=1/.test(location.search);
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const eOut3 = p => 1 - Math.pow(1 - p, 3);
+  const eIn3 = p => p * p * p;
+  const eIO3 = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const eOut2 = p => 1 - (1 - p) * (1 - p);
+  const eIO1 = p => -(Math.cos(Math.PI * p) - 1) / 2;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const setBlur = (el, px) => { el.style.filter = px > 0.15 ? `blur(${px.toFixed(2)}px)` : 'none'; };
+  const show = (el, op) => { el.style.opacity = op.toFixed(3); el.style.display = op > 0.001 ? '' : 'none'; };
+  function opticalZoom(s0, s1, tx0, ty0, tx1, ty1, p) {
+    const sc = s0 * Math.pow(s1 / s0, p);
+    const panP = Math.abs(s1 - s0) < 0.001 ? p : (1 / s0 - 1 / sc) / (1 / s0 - 1 / s1);
+    return `scale(${sc.toFixed(5)}) translate3d(${lerp(tx0, tx1, panP).toFixed(3)}px, ${lerp(ty0, ty1, panP).toFixed(3)}px, 0)`;
+  }
+  const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+  const wavePath = (seed, w, h, n, base, amp) => {
+    const rnd = mulberry32(seed); let d = '';
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * w / n; const env = 0.35 + 0.65 * Math.abs(Math.sin(i * 0.19 + seed));
+      const a = Math.max(1.2, (base + rnd() * amp) * env);
+      d += `M${x.toFixed(1)} ${(h / 2 - a).toFixed(1)}V${(h / 2 + a).toFixed(1)}`;
+    }
+    return d;
+  };
+
+  // ---------------- ACT 1 build ----------------
+  const RAILS = [
+    { d: 'M520,430 H440 L330,320 V288', node: [330, 240], nm: 'CALEB', rl: 'PACKAGING' },
+    { d: 'M1080,430 H1160 L1270,320 V288', node: [1270, 240], nm: 'ODA', rl: 'MOTION' },
+    { d: 'M1080,570 H1160 L1270,680 V712', node: [1270, 760], nm: 'KAI', rl: 'RESOLVE' },
+    { d: 'M520,570 H440 L330,680 V712', node: [330, 760], nm: 'BRANDON', rl: 'QC GATE' },
+  ];
+  const rails1 = $('rails1');
+  rails1.innerHTML = `<defs><filter id="pglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+    RAILS.map((r, i) => `<path d="${r.d}" fill="none" stroke="#1c2740" stroke-width="2"/>` +
+      `<path id="lit${i}" d="${r.d}" pathLength="1000" fill="none" stroke="#3b4f7a" stroke-width="2" stroke-dasharray="1000 1000" stroke-dashoffset="1000"/>` +
+      `<path id="pul${i}" d="${r.d}" pathLength="1000" fill="none" stroke="#e9edf6" stroke-width="3.2" stroke-linecap="square" stroke-dasharray="90 3000" stroke-dashoffset="90" filter="url(#pglow)" opacity="0"/>`).join('') +
+    RAILS.map(r => { const pts = r.d.match(/[0-9]+/g).map(Number); const vx = []; // bend vias
+      const x0 = pts[0], y0 = pts[1], hx = pts[2]; vx.push([hx, y0]); vx.push([pts[3], pts[4]]);
+      return vx.map(([x, y]) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="#0c111e" stroke="#283755"/>`).join(''); }).join('');
+  const plane1 = $('plane1');
+  const nodes1 = RAILS.map((r, i) => {
+    const n = document.createElement('div'); n.className = 'node bp';
+    n.style.left = r.node[0] + 'px'; n.style.top = r.node[1] + 'px';
+    n.innerHTML = `<div class="nm">${r.nm}</div><div class="rl">${r.rl}</div><span class="chip idle"><i></i><em style="font-style:normal">IDLE</em></span>`;
+    plane1.appendChild(n); return n;
+  });
+  $('src-film').innerHTML = Array.from({ length: 10 }, () => '<b></b>').join('');
+  $('src-wave').innerHTML = `<path d="${wavePath(7, 520, 34, 130, 3, 11)}" stroke="#3b4f7a" stroke-width="2"/>`;
+  const CMD = '/ship ep14';
+
+  // ---------------- STATIONS build ----------------
+  const RUB = [
+    { ix: 'A', tt: '“I tried AI video editing”', h: '6.1', c: '6.8', v: 6.4, col: 'var(--red)' },
+    { ix: 'B', tt: '“4 AI agents edited my video”', h: '7.9', c: '7.6', v: 7.8, col: 'var(--yellow)' },
+    { ix: 'C', tt: '“I gave my edit to four agents”', h: '9.6', c: '9.1', v: 9.4, col: 'var(--green)' },
+  ];
+  const OCC_ROWS = ['CAM', 'TYPE', 'UI', 'SFX'];
+  const occRnd = mulberry32(42);
+  const OCC = OCC_ROWS.map(() => Array.from({ length: 12 }, () => occRnd() < 0.48));
+  const WORDS = [['Four', 30], ['agents.', 140], ['One', 330], ['timeline.', 430], ['Ship', 650], ['it.', 760]];
+  const CLIPS = [
+    { tr: 1, k: 'a', x: 30, w: 300, l: 'A001 · TAKE 3', dx: 70 },
+    { tr: 0, k: 'b', x: 140, w: 270, l: 'B-ROLL 014', dx: -80 },
+    { tr: 2, k: 's', x: 30, w: 70, l: 'WHOOSH', dx: 60 },
+    { tr: 1, k: 'a', x: 330, w: 320, l: 'A001 · TAKE 5', dx: 90 },
+    { tr: 2, k: 's', x: 330, w: 70, l: 'TICK', dx: -50 },
+    { tr: 0, k: 'b', x: 650, w: 200, l: 'B-ROLL 022', dx: 80 },
+    { tr: 1, k: 'a', x: 650, w: 270, l: 'A002 · TAKE 1', dx: 70 },
+    { tr: 2, k: 's', x: 650, w: 80, l: 'HIT', dx: 60 },
+  ];
+  const PINS3 = [364, 628, 892];
+  const QC = [['VOICE', '12/12 laws · 0 banned'], ['PACING', 'avg shot 2.1s'], ['MIX -14 LUFS', 'TP −1.0 dBTP'],
+    ['DRIFT 0f', '18 overlays'], ['CAPTIONS', '312/312 synced'], ['CLAIMS', '9/9 sourced']];
+  const STATIONS = [
+    { id: '01', who: 'CALEB', role: 'PACKAGING', out: 'PACKAGING.LOCK', meta: 'RUBRIC v4 · 3 OPTIONS' },
+    { id: '02', who: 'ODA', role: 'MOTION', out: 'MOTION.MP4', meta: 'HYPERFRAMES · 30 FPS' },
+    { id: '03', who: 'KAI', role: 'RESOLVE', out: 'MASTER.DRT', meta: 'TIMELINE v3 · 24 CLIPS' },
+    { id: '04', who: 'BRANDON', role: 'QC GATE', out: 'QC.PASS', meta: '6 PRINCIPLES · BINARY' },
+  ];
+
+  function bodyHTML(i) {
+    if (i === 0) {
+      return `<div class="rub-h"><span>#</span><span>TITLE · HOOK</span><span>HOOK</span><span>CLARITY</span><span>SCORE</span></div>` +
+        RUB.map((r, k) => `<div class="rub-r"><span class="ix">${r.ix}</span><span class="tt">${r.tt}</span><span class="sub">${r.h}</span><span class="sub">${r.c}</span>
+          <div class="sc"><span class="v" data-r="v${k}">0.0</span><div class="trk"><div class="bar" data-r="b${k}" style="background:${r.col}"></div></div>
+          ${k === 2 ? '<div class="lockfill" data-r="lock">9.4&nbsp;&nbsp;LOCKED</div>' : ''}</div></div>`).join('');
+    }
+    if (i === 1) {
+      let grid = '';
+      for (let x = 64; x < 640; x += 64) grid += `<line x1="${x}" y1="0" x2="${x}" y2="392" stroke="#1a2440"/>`;
+      for (let y = 56; y < 392; y += 56) grid += `<line x1="0" y1="${y}" x2="640" y2="${y}" stroke="#1a2440"/>`;
+      const dia = (x, y, k) => `<rect data-r="k${k}" x="${x - 8}" y="${y - 8}" width="16" height="16" transform="rotate(45 ${x} ${y})" fill="#2a3a5e" stroke="#5b6580" stroke-width="1.5" opacity="0"/>`;
+      return `<div class="mo"><div class="graph"><svg width="640" height="392" style="position:absolute;left:0;top:0">${grid}
+          <g data-r="hnd" opacity="0"><line x1="320" y1="96" x2="210" y2="100" stroke="#5b6580"/><line x1="320" y1="96" x2="430" y2="90" stroke="#5b6580"/>
+          <circle cx="210" cy="100" r="4" fill="#0c111e" stroke="#8995b0"/><circle cx="430" cy="90" r="4" fill="#0c111e" stroke="#8995b0"/></g>
+          <path data-r="curve" d="M40,350 C95,150 190,100 320,96 C440,92 520,62 600,56" pathLength="1" fill="none" stroke="#c8d1e3" stroke-width="2.6" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+          ${dia(40, 350, 0)}${dia(320, 96, 1)}${dia(600, 56, 2)}
+          <rect data-r="kact" x="312" y="88" width="16" height="16" transform="rotate(45 320 96)" fill="#f0a8c2" opacity="0"/></svg>
+          <div class="lbl" style="left:16px;top:14px">VALUE · scale</div><div class="lbl" style="right:16px;bottom:14px">TIME · 0.42s</div>
+          <div class="lbl" style="left:340px;top:116px;color:#c8d1e3" data-r="klab">KEY 2 · power3.out</div></div>
+        <div class="occ"><div class="ttl">BEAT OCCUPANCY · 120 BPM</div>
+          ${OCC_ROWS.map((r, ri) => `<div class="occ-row"><span class="rn">${r}</span><div class="cells">${OCC[ri].map((_, c) => `<b data-r="c${ri}_${c}"></b>`).join('')}</div></div>`).join('')}
+          <div class="occ-beats">${Array.from({ length: 12 }, (_, k) => `<span>${k + 1}</span>`).join('')}</div>
+          <div class="cue"><em>CUE M-07</em> · HOOK SLAM-IN<br>IN 00:00:01:12 · OUT 00:00:02:00<br>EASE power3.out · NO OVERSHOOT</div></div></div>`;
+    }
+    if (i === 2) {
+      let ruler = '';
+      for (let k = 0; k <= 7; k++) ruler += `<span style="left:${k * 132 + 4}px">00:00:0${k}</span><i style="left:${k * 132}px"></i>`;
+      return `<div class="tl">
+        <div class="lab" style="top:0;height:30px">TC</div><div class="area ruler" style="top:0">${ruler}</div>
+        <div class="lab" style="top:40px;height:28px">WORDS</div>
+        <div class="lab" style="top:80px;height:84px">V2 · B-ROLL</div><div class="lab" style="top:164px;height:84px">V1 · A-ROLL</div><div class="lab" style="top:248px;height:84px">A1 · SFX</div>
+        <div class="area" style="top:80px"><div class="track"></div><div class="track"></div><div class="track"></div></div>
+        <div class="area" style="top:0;height:334px">
+          ${WORDS.map(([w, x], k) => `<div class="anchor" style="left:${x}px"><b data-r="ag${k}"></b></div><div class="wchip" style="left:${x - 2}px">${w}</div>`).join('')}
+          ${CLIPS.map((c, k) => `<div class="clip ${c.k}" data-r="cl${k}" style="left:${c.x}px;top:${80 + c.tr * 84 + 10}px;width:${c.w}px"><span class="cl">${c.l}</span>
+            ${c.k === 'a' ? `<svg width="${c.w}" height="30"><path d="${wavePath(11 + k, c.w, 30, Math.floor(c.w / 5), 2, 9)}" stroke="#3b4f7a" stroke-width="2"/></svg>` : ''}
+            ${c.k === 'b' ? `<svg width="${c.w}" height="26">${Array.from({ length: Math.floor(c.w / 40) }, (_, q) => `<rect x="${8 + q * 40}" y="2" width="32" height="20" fill="#2a3a5e"/>`).join('')}</svg>` : ''}</div>`).join('')}
+          ${PINS3.map((x, k) => `<div class="pin" data-r="pn${k}" style="left:${x}px"><div class="stem"></div><div class="hd"></div></div>`).join('')}
+          <div class="playhead" data-r="ph" style="left:0"></div>
+        </div>
+        <div class="tlmeta" style="bottom:0">WHISPERX · 6 ANCHORS · SNAP ±0f · 3 REVIEW PINS</div></div>`;
+    }
+    return QC.map(([n, d], k) => `<div class="qc-r"><span class="ix">0${k + 1}</span><span class="nm">${n}</span><span class="dt">${d}</span>
+        <div class="cbx"><div class="bgk" data-r="qb${k}"></div><svg width="22" height="22" viewBox="0 0 22 22"><path data-r="qk${k}" d="M4 11.5 L9 16.5 L18.5 5.5" pathLength="1" fill="none" stroke="#4cc38a" stroke-width="2.4" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>`).join('') +
+      `<div class="verdict"><span class="base">VERDICT · PENDING</span><div class="fl" data-r="vf"><span>VERDICT · PASSED · 6/6</span></div></div>`;
+  }
+
+  function buildStation(i, parent) {
+    const s = STATIONS[i];
+    const el = document.createElement('div'); el.className = 'st';
+    el.innerHTML = `<div class="st-h"><span class="st-id"><span>${s.id} — </span>${s.who} · ${s.role}</span><span class="chip cyan" data-r="chip"><i></i><em style="font-style:normal" data-r="chipt">RUNNING</em></span></div>
+      <div class="st-b">${bodyHTML(i)}</div>
+      <div class="st-f"><div class="outwrap">OUTPUT <span class="outchip" data-r="out"><b></b>${s.out}</span></div><span>${s.meta}</span></div><div class="glow" data-r="glow"></div>`;
+    parent.appendChild(el);
+    const refs = { el };
+    el.querySelectorAll('[data-r]').forEach(n => refs[n.dataset.r] = n);
+    return refs;
+  }
+  const world2 = $('world2'), world3 = $('world3');
+  const SP = 1500;
+  // bus + junctions on the rail
+  const bus = document.createElement('div'); bus.className = 'bus';
+  bus.style.transform = `translate3d(-1400px, 352px, 0)`; bus.style.width = (SP * 3 + 2800) + 'px'; world2.appendChild(bus);
+  for (let i = 0; i < 4; i++) {
+    const j = document.createElement('div'); j.className = 'junc';
+    j.style.transform = `translate3d(${i * SP}px, 352px, 0)`; j.innerHTML = `<span>0${i + 1}</span>`; world2.appendChild(j);
+  }
+  const RAIL = [0, 1, 2, 3].map(i => buildStation(i, world2));
+  const QUAD = [0, 1, 2, 3].map(i => buildStation(i, world3));
+  const QPOS = [[-345, -198], [345, -198], [-345, 198], [345, 198]];
+
+  // flyers
+  const flyers = STATIONS.map(s => { const f = document.createElement('div'); f.className = 'flyer'; f.innerHTML = `<b></b>${s.out}<i class="ok"></i>`; $('flyers').appendChild(f); return f; });
+  const slots = Array.from(document.querySelectorAll('#master .slot'));
+
+  // ---------------- PLAYER build ----------------
+  const SCR0 = 7 * 60, SCR1 = 12 * 60, SW = 1440;
+  const tcX = sec => (sec - SCR0) / (SCR1 - SCR0) * SW;
+  $('stcs').innerHTML = [7, 8, 9, 10, 11].map(m => `<span style="left:${tcX(m * 60) + 4}px">00:${String(m).padStart(2, '0')}:00:00</span>`).join('');
+  const OVT = Array.from({ length: 18 }, (_, k) => 90 + k * 72 + ((k * 37) % 23));
+  $('sticks').innerHTML = OVT.map(x => `<b style="left:${x}px"></b>`).join('');
+  $('wave').innerHTML = `<path d="${wavePath(3, 1440, 96, 288, 4, 22)}" stroke="#2f4068" stroke-width="2.4"/>` +
+    `<path id="wplayed" d="${wavePath(3, 1440, 96, 288, 4, 22)}" stroke="#8995b0" stroke-width="2.4" clip-path="url(#wclip)"/>` +
+    `<defs><clipPath id="wclip"><rect id="wclipr" x="0" y="0" width="0" height="96"/></clipPath></defs>`;
+  const PIN_TC = [7 * 60 + 32, 8 * 60 + 14 + 22 / 30, 10 * 60 + 48];
+  ['p1', 'p2', 'p3'].forEach((id, k) => $(id).style.left = tcX(PIN_TC[k]) + 'px');
+  const fmtTC = sec => { const f = Math.floor(sec * 30 + 1e-6); const fr = f % 30, s = Math.floor(f / 30) % 60, m = Math.floor(f / 1800) % 60, h = Math.floor(f / 108000);
+    return [h, m, s, fr].map(v => String(v).padStart(2, '0')).join(':'); };
+
+  const act1 = $('act1'), act2 = $('act2'), act3 = $('act3'), act4 = $('act4');
+  const cam1 = $('cam1'), cam2 = $('cam2'), cam3 = $('cam3'), cam4 = $('cam4');
+  const cursor = $('cursor');
+
+  // ================= STATION STATE (absolute times) =================
+  function stationState(i, R, t, tq) {
+    if (i === 0) {
+      RUB.forEach((r, k) => {
+        const p = eOut3(seg(tq, 4.70 + k * 0.16, 5.15 + k * 0.18));
+        R['v' + k].textContent = (r.v * p).toFixed(1);
+        R['b' + k].style.width = (eOut3(seg(t, 4.70 + k * 0.16, 5.15 + k * 0.18)) * r.v / 10 * 100).toFixed(2) + '%';
+      });
+      const lk = eOut3(seg(t, 5.62, 5.82));
+      R.lock.style.clipPath = `inset(0 ${(100 - lk * 100).toFixed(2)}% 0 0)`;
+      const done = tq >= 5.62;
+      R.chip.className = 'chip ' + (done ? 'green' : 'cyan'); R.chipt.textContent = done ? 'LOCKED' : 'RUNNING';
+      R.glow.style.opacity = eOut2(seg(t, 5.62, 5.9)).toFixed(3);
+    } else if (i === 1) {
+      const dp = eIO3(seg(t, 6.62, 7.40));
+      R.curve.style.strokeDashoffset = (1 - dp).toFixed(4);
+      [0.0, 0.47, 1.0].forEach((th, k) => R['k' + k].setAttribute('opacity', dp >= th - 0.001 && seg(t, 6.6, 6.62) > 0 ? '1' : '0'));
+      const act = tq >= 7.45;
+      R.kact.setAttribute('opacity', act ? '1' : '0');
+      R.hnd.setAttribute('opacity', eOut2(seg(t, 7.45, 7.65)).toFixed(3));
+      R.klab.style.opacity = eOut2(seg(t, 7.45, 7.65)).toFixed(3);
+      const cols = Math.floor(seg(tq, 6.62, 7.62) * 12 + 1e-6);
+      OCC.forEach((row, ri) => row.forEach((on, c) => {
+        const b = R[`c${ri}_${c}`];
+        if (c < cols) {
+          const head = c === cols - 1 && cols < 12;
+          b.style.background = on ? (head ? '#8995b0' : '#2a3a5e') : '#111a2d';
+          b.style.borderColor = on ? (head ? '#c8d1e3' : '#36486f') : '#1c2740';
+        } else { b.style.background = '#0c111e'; b.style.borderColor = '#1c2740'; }
+      }));
+      const done = tq >= 7.62;
+      R.chip.className = 'chip ' + (done ? 'green' : 'cyan'); R.chipt.textContent = done ? 'RENDERED' : 'RUNNING';
+    } else if (i === 2) {
+      CLIPS.forEach((c, k) => {
+        const t0 = 8.58 + k * 0.085;
+        const p = eOut3(seg(t, t0, t0 + 0.34));
+        R['cl' + k].style.transform = `translate3d(${((1 - p) * c.dx).toFixed(2)}px, ${c.tr === 0 ? ((1 - p) * -26).toFixed(2) : 0}px, 0)`;
+        R['cl' + k].style.opacity = seg(t, t0, t0 + 0.12).toFixed(3);
+      });
+      WORDS.forEach(([w, x], k) => {
+        // anchor flashes when the first clip that lands on it snaps
+        const ci = CLIPS.findIndex(c => c.x === x);
+        const ts = ci >= 0 ? 8.58 + ci * 0.085 + 0.30 : 99;
+        R['ag' + k].style.opacity = (seg(t, ts, ts + 0.05) * (1 - seg(t, ts + 0.1, ts + 0.5)) * 0.9).toFixed(3);
+      });
+      PINS3.forEach((x, k) => {
+        const p = eOut3(seg(t, 9.42 + k * 0.12, 9.72 + k * 0.12));
+        R['pn' + k].style.transform = `translateY(${((1 - p) * -36).toFixed(2)}px)`;
+        R['pn' + k].style.opacity = seg(t, 9.42 + k * 0.12, 9.52 + k * 0.12).toFixed(3);
+      });
+      R.ph.style.transform = `translateX(${(lerp(0, 930, seg(t, 8.45, 10.2))).toFixed(2)}px)`;
+      const done = tq >= 9.7;
+      R.chip.className = 'chip ' + (done ? 'green' : 'cyan'); R.chipt.textContent = done ? 'CONFORMED' : 'RUNNING';
+    } else {
+      QC.forEach((q, k) => {
+        const t0 = 10.56 + k * 0.13;
+        R['qk' + k].style.strokeDashoffset = (1 - eOut3(seg(t, t0, t0 + 0.2))).toFixed(4);
+        R['qb' + k].style.opacity = seg(t, t0, t0 + 0.08).toFixed(3);
+      });
+      const vf = eIO3(seg(t, 11.36, 11.62));
+      R.vf.style.width = (vf * 100).toFixed(2) + '%';
+      const done = tq >= 11.36;
+      R.chip.className = 'chip ' + (done ? 'green' : 'cyan'); R.chipt.textContent = done ? 'PASSED' : 'RUNNING';
+      R.glow.style.opacity = eOut2(seg(t, 11.4, 11.7)).toFixed(3);
+    }
+  }
+  // Quad stations always show their resolved state
+  QUAD.forEach((R, i) => stationState(i, R, 99, 99));
+
+  // ================= RENDER =================
+  function render(t, tq) {
+    t = clamp(t, 0, DURATION);
+    tq = tq === undefined ? t : clamp(tq, 0, DURATION);
+    let cur = null; // cursor {x,y,s}
+
+    // ---------------- ACT 1 (0 – 4.2) ----------------
+    const a1op = eOut2(seg(t, 0, 0.7)) * (1 - seg(t, 3.98, 4.22));
+    show(act1, a1op);
+    if (a1op > 0) {
+      const p = eOut3(seg(t, 0, 4.2));
+      const rx = lerp(55, 47, p), rz = lerp(-9, -22, eIO1(seg(t, 0, 4.2))), sc = lerp(0.86, 1.0, p);
+      plane1.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateZ(${rz.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+      // typing
+      const n = Math.floor(seg(tq, 0.95, 1.62) * CMD.length + 1e-6);
+      $('cmd-text').textContent = CMD.slice(0, n);
+      const caretOn = tq < 1.95 && (tq >= 0.95 && tq < 1.75 ? true : Math.floor(tq * 3.2) % 2 === 0);
+      $('cmd-caret').style.opacity = caretOn ? '1' : '0';
+      const flash = tq >= 1.95 && tq < 2.05;
+      $('cmd-run').style.background = flash ? '#f0a8c2' : '#2a3a5e';
+      $('cmd-run').querySelector('path').style.stroke = flash ? '#152848' : '#c8d1e3';
+      $('src-state').textContent = tq >= 2.0 ? (tq >= 2.9 ? '4/4 AWAKE' : 'DISPATCHED') : 'STANDBY';
+      $('src-state').style.color = tq >= 2.0 ? '#c8d1e3' : '';
+      // pulses race outward
+      RAILS.forEach((r, i) => {
+        const pp = eIO1(seg(t, 2.05, 2.85));
+        const pul = $('pul' + i), lit = $('lit' + i);
+        pul.setAttribute('opacity', (seg(t, 2.03, 2.08) * (1 - seg(t, 2.85, 2.98))).toFixed(3));
+        pul.setAttribute('stroke-dashoffset', (90 - pp * 1000).toFixed(2));
+        lit.setAttribute('stroke-dashoffset', (1000 - pp * 1000).toFixed(2));
+        const wake = tq >= 2.86;
+        const nd = nodes1[i];
+        nd.querySelector('.nm').style.color = wake ? '#e9edf6' : '#5b6580';
+        nd.style.borderColor = wake ? '#36486f' : '#222f4c';
+        nd.querySelector('.chip').className = 'chip ' + (wake ? 'green' : 'idle');
+        nd.querySelector('em').textContent = wake ? 'LIVE' : 'IDLE';
+      });
+      setBlur(act1, (1 - eOut3(seg(t, 0, 0.8))) * 10);
+      // dive into CALEB node
+      cam1.style.transform = 'none';
+      const pd = seg(t, 3.62, 4.2);
+      if (pd > 0) {
+        const c = center(nodes1[0]);
+        cam1.style.transform = opticalZoom(1, 2.9, 0, 0, 960 - c.x, 540 - c.y, Math.pow(pd, 2.2));
+        setBlur(act1, Math.pow(pd, 2.6) * 18);
+      }
+    }
+
+    // ---------------- ACT 2 (4.05 – 12.25) ----------------
+    const a2op = seg(t, 4.02, 4.3) * (1 - seg(t, 11.95, 12.22));
+    show(act2, a2op);
+    if (a2op > 0) {
+      const em = eOut3(seg(t, 4.02, 4.55));
+      cam2.style.transform = `scale(${lerp(1.14, 1, em).toFixed(4)})`;
+      let camPos = 0;
+      [[6.15, 6.55], [8.1, 8.5], [10.05, 10.45]].forEach(([a, b]) => camPos += eIO3(seg(t, a, b)));
+      world2.style.transform = `rotateX(4deg) rotateY(10deg) translate3d(${(-camPos * SP).toFixed(2)}px, 0, 0)`;
+      RAIL.forEach((R, i) => {
+        const r = i - camPos;
+        const back = clamp(-r, 0, 1), fwd = clamp(r, 0, 1);
+        const x = i * SP + back * 380;
+        const z = back * 220 - fwd * 120;
+        R.el.style.transform = `translate3d(${x.toFixed(2)}px, ${(back * 30).toFixed(2)}px, ${z.toFixed(2)}px)`;
+        const op = r < 0 ? lerp(1, 0.5, back) * (1 - seg(-r, 1.05, 1.7)) : lerp(1, 0.55, fwd) * (1 - seg(r, 1.0, 1.6));
+        R.el.style.opacity = op.toFixed(3);
+        R.el.style.display = op > 0.002 ? '' : 'none';
+        setBlur(R.el, r < 0 ? back * 13 : fwd * 7);
+        if (op > 0.002) stationState(i, R, t, tq);
+      });
+      const hud = document.querySelectorAll('#hud2 .r div');
+      hud.forEach((d, k) => { const on = Math.round(camPos) === k; d.style.color = on ? '#e9edf6' : '#5b6580'; d.style.borderColor = on ? '#36486f' : '#283755'; });
+      setBlur(act2, (1 - em) * 16 + seg(t, 11.95, 12.22) * 9);
+    }
+
+    // ---------------- ACT 3 (11.95 – 15.4) ----------------
+    const a3op = seg(t, 11.95, 12.22) * (1 - seg(t, 15.12, 15.4));
+    show(act3, a3op);
+    if (a3op > 0) {
+      const pb = eIO3(seg(t, 12.0, 13.2));
+      const rx = lerp(4, 15, pb), ry = lerp(10, 7, pb), rz = lerp(0, -1.5, pb);
+      world3.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${rz.toFixed(3)}deg)`;
+      const dim = eOut3(seg(t, 13.2, 13.6));
+      QUAD.forEach((R, i) => {
+        R.el.style.transform = `translate3d(${QPOS[i][0]}px, ${QPOS[i][1]}px, 0) scale(0.56)`;
+        R.el.style.opacity = lerp(1, 0.38, dim).toFixed(3);
+        // depth of field on neighbours while zoomed on BRANDON
+        setBlur(R.el, (i === 3 ? 0 : (1 - pb) * 7) + dim * 2.2);
+        R.out.style.borderColor = tq >= 13.0 + i * 0.06 ? '#5b6580' : '';
+        R.out.style.color = tq >= 13.0 + i * 0.06 ? '#e9edf6' : '';
+        R.out.style.visibility = t >= 13.42 + i * 0.11 ? 'hidden' : 'visible';
+      });
+      // master container focus-pull in
+      const mp = eOut3(seg(t, 13.22, 13.62));
+      const master = $('master');
+      master.style.opacity = mp.toFixed(3);
+      master.style.transform = `translateY(${((1 - mp) * 24).toFixed(2)}px)`;
+      setBlur(master, (1 - mp) * 10);
+      master.style.display = mp > 0.001 ? '' : 'none';
+      // measure at identity camera
+      cam3.style.transform = 'none';
+      const nB = center(QUAD[3].el);
+      let landed = 0;
+      if (t >= 13.3) {
+        const mr = master.getBoundingClientRect();
+        flyers.forEach((f, i) => {
+          const t0 = 13.42 + i * 0.11, t1 = t0 + 0.58;
+          const p = seg(t, t0, t1);
+          if (p <= 0) { f.style.display = 'none'; return; }
+          f.style.display = '';
+          const src = center(QUAD[i].out);
+          const dx = mr.left + 344 + 147, dy = mr.top + parseFloat(slots[i].style.top) + 22 - (1 - mp) * 24;
+          const e = eOut3(p);
+          // lift off the station first (perpendicular hop), then the diagonal flight
+          const lift = Math.sin(Math.PI * Math.min(1, p * 1.4)) * -46 * (1 - p);
+          const x = lerp(src.x, dx, e), y = lerp(src.y, dy, e) + lift;
+          const s0 = src.w / 294;
+          const s = lerp(s0, 1, e) * (1 + 0.14 * Math.sin(Math.PI * p));
+          f.style.transform = `translate3d(${(x - 147).toFixed(2)}px, ${(y - 22).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+          f.querySelector('.ok').style.opacity = tq >= t1 ? '1' : '0';
+          if (tq >= t1) landed++;
+        });
+      } else flyers.forEach(f => f.style.display = 'none');
+      const ms = $('mstat');
+      ms.className = 'chip ' + (landed === 4 ? 'green' : 'idle');
+      ms.innerHTML = `<i></i>${landed === 4 ? '4/4 · READY' : landed + '/4 inputs'}`;
+      // camera: optical pull-back off BRANDON, then dive into the master viewport
+      let tf = opticalZoom(1.78, 1.0, 960 - nB.x, 540 - nB.y, 0, 0, pb);
+      const dv = seg(t, 14.86, 15.4);
+      if (dv > 0) {
+        const v = center($('mvp'));
+        tf = opticalZoom(1.0, 3.4, 0, 0, 960 - v.x, 540 - v.y, Math.pow(dv, 2.2));
+      }
+      cam3.style.transform = tf;
+      setBlur(act3, (1 - seg(t, 11.95, 12.22)) * 9 + Math.pow(dv, 2.6) * 18);
+    }
+
+    // ---------------- ACT 4 (15.2 – 20.6) ----------------
+    const a4op = seg(t, 15.2, 15.45) * (1 - eIO1(seg(t, 20.2, 20.6)));
+    show(act4, a4op);
+    if (a4op > 0) {
+      const em = eOut3(seg(t, 15.2, 15.7));
+      const drift = eIO1(seg(t, 15.7, 20.2));
+      cam4.style.transform = `scale(${(lerp(1.12, 1, em) * lerp(1, 1.025, drift)).toFixed(5)})`;
+      setBlur(act4, (1 - em) * 16 + eIO1(seg(t, 20.2, 20.6)) * 12);
+      // playback → click on pin 2 jumps the playhead
+      const TCLICK = 16.55;
+      const startTC = 8 * 60 + 9 + 6 / 30;
+      let ptc = tq < TCLICK ? startTC + Math.max(0, tq - 15.45) : PIN_TC[1];
+      $('tcv').textContent = fmtTC(ptc);
+      let phTC = t < TCLICK ? startTC + Math.max(0, t - 15.45) : lerp(startTC + (TCLICK - 15.45), PIN_TC[1], eOut3(seg(t, TCLICK, TCLICK + 0.14)));
+      const phx = tcX(phTC);
+      $('sph').style.left = phx.toFixed(2) + 'px';
+      $('wclipr').setAttribute('width', phx.toFixed(2));
+      // pin 2 hover/resolve
+      const resolved = tq >= 19.05;
+      $('p2h').style.background = resolved ? 'var(--green)' : 'var(--red)';
+      $('p2s').style.background = resolved ? 'rgba(76,195,138,0.5)' : 'rgba(235,87,87,0.5)';
+      $('n2dot').style.background = resolved ? 'var(--green)' : 'var(--red)';
+      $('n2res').style.opacity = resolved ? '1' : '0';
+      $('openc').textContent = resolved ? '2 OPEN' : '3 OPEN';
+      const hov = seg(t, 16.35, 16.5) * (1 - seg(t, 16.9, 17.1));
+      $('p2h').style.transform = `scale(${(1 + hov * 0.3).toFixed(3)})`;
+      // select + expand note 2
+      const sel = eOut3(seg(t, TCLICK, TCLICK + 0.3));
+      $('n2').querySelector('.sel').style.opacity = (sel * 0.85).toFixed(3);
+      $('n2exp').style.height = (sel * 166).toFixed(2) + 'px';
+      // apply button
+      const TAPPLY = 17.52;
+      const af = tq >= TAPPLY;
+      $('applyFill').style.opacity = af && tq < 17.86 ? '1' : '0';
+      $('apply').style.color = tq >= 17.86 ? '#6a748e' : '';
+      const press = seg(t, TAPPLY - 0.06, TAPPLY) * (1 - seg(t, TAPPLY + 0.02, TAPPLY + 0.14));
+      $('apply').style.transform = `scale(${(1 - press * 0.035).toFixed(4)})`;
+      $('apply').style.background = !af && t > 17.25 ? '#36486f' : '#2a3a5e';
+      // twin-label sweep
+      const sw = $('sweep');
+      sw.style.opacity = eOut3(seg(t, 17.62, 17.8)).toFixed(3);
+      const sp = eIO3(seg(t, 17.8, 19.0));
+      $('swf').style.width = (sp * 100).toFixed(2) + '%';
+      const doneLbl = tq >= 19.03;
+      const count = Math.round(seg(tq, 17.8, 19.0) * 18);
+      const lbl = doneLbl ? '0 FRAME DRIFT ✓' : `RE-ANCHORING 18 OVERLAYS`;
+      $('swl').textContent = lbl; $('swl2').textContent = lbl;
+      // overlays nudge −12f as the sweep passes them
+      [['ov1', 0.2], ['ov2', 0.5], ['ov3', 0.8]].forEach(([id, th]) => {
+        const q = eOut3(seg(sp, th - 0.08, th + 0.08));
+        $(id).style.transform = `translateX(${(-q * 14).toFixed(2)}px)`;
+        $(id).style.borderColor = q > 0 && q < 1 ? '#8995b0' : '#36486f';
+      });
+      document.querySelectorAll('#sticks b').forEach((b, k) => {
+        const q = eOut3(seg(sp, k / 18 - 0.04, k / 18 + 0.04));
+        b.style.transform = `translateX(${(-q * 6).toFixed(2)}px)`;
+        b.style.background = count > k ? '#c8d1e3' : '#5b6580';
+      });
+      // cursor path (targets measured live, so drift/zoom never desyncs it)
+      const pin = center($('p2h'));
+      const btn = center($('apply'));
+      const startP = { x: 1500, y: 980 };
+      const curOp = seg(t, 15.75, 15.95) * (1 - seg(t, 19.35, 19.6));
+      if (curOp > 0) {
+        let x, y;
+        const g1 = eIO3(seg(t, 15.85, 16.45));
+        x = lerp(startP.x, pin.x + 2, g1); y = lerp(startP.y, pin.y + 2, g1);
+        const g2 = eIO3(seg(t, 16.85, 17.42));
+        if (g2 > 0) { x = lerp(pin.x + 2, btn.x - 40, g2); y = lerp(pin.y + 2, btn.y + 4, g2); }
+        const g3 = eIO3(seg(t, 19.2, 19.6));
+        if (g3 > 0) { x = lerp(btn.x - 40, btn.x + 120, g3); y = lerp(btn.y + 4, btn.y + 70, g3); }
+        const clickS = 1 - 0.12 * (seg(t, TCLICK - 0.06, TCLICK) * (1 - seg(t, TCLICK + 0.02, TCLICK + 0.14)) + press);
+        cur = { x, y, s: clickS, op: curOp * a4op };
+      }
+    }
+
+    // ---------------- ACT 5 / 6 rests ----------------
+    $('deep').style.opacity = eIO1(seg(t, 20.2, 20.6)).toFixed(3);
+    $('title').style.opacity = (eIO1(seg(t, 20.55, 21.55)) * (1 - eIO1(seg(t, 22.55, 22.95)))).toFixed(3);
+    $('logo').style.opacity = eOut2(seg(t, 22.85, 23.85)).toFixed(3);
+
+    if (cur) {
+      cursor.style.opacity = cur.op.toFixed(3);
+      cursor.style.transform = `translate3d(${(cur.x - 3).toFixed(2)}px, ${(cur.y - 3).toFixed(2)}px, 0) scale(${cur.s.toFixed(3)})`;
+    } else cursor.style.opacity = '0';
+  }
+
+  window.__seek = (t, tq) => render(t, tq);
+  window.__DURATION = DURATION;
+  render(0, 0);
+
+  if (!RENDER_MODE) {
+    let t0 = performance.now();
+    const loop = now => { const t = ((now - t0) / 1000) % DURATION; render(t, Math.floor(t * 30) / 30); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
