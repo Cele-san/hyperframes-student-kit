@@ -1,0 +1,8 @@
+{
+  "id": "swarm-studio-linear-v2",
+  "name": "Swarm Studio — Four agents. One timeline. (Linear V2)",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationSeconds": 26
+}

@@ -5,7 +5,7 @@
 rounds and are now **the standard grammars for their beat types** in every OperatorOS
 video built in this workspace.
 
-Authority order: this doc sits BESIDE `DESIGN.linear.md` / `DESIGN.linear-v2.md`, not
+Authority order: this doc sits BESIDE `DESIGN.linear-v2.md`, not
 above them. Linear V2 + the OperatorOS Quiet Register (`_shared/motion/house-style.md`
 in OperatorOS) remain the default for cues and diagrams; **these registers own the
 set-piece beats** — the kinetic-text hook, the abstract-concept explainer, the data-viz

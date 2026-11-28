@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swarm Studio — Opus 5.5 vs Gemini 4 Neon (Linear V2 Bake-Off)</title>
+<style>
+  @font-face {
+    font-family: 'Geist';
+    src: url('./swarm-studio-linear-v2/assets/fonts/Geist-400.woff2') format('woff2');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Geist';
+    src: url('./swarm-studio-linear-v2/assets/fonts/Geist-500.woff2') format('woff2');
+    font-weight: 500;
+  }
+  @font-face {
+    font-family: 'Geist';
+    src: url('./swarm-studio-linear-v2/assets/fonts/Geist-600.woff2') format('woff2');
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('./swarm-studio-linear-v2/assets/fonts/GeistMono-400.woff2') format('woff2');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('./swarm-studio-linear-v2/assets/fonts/GeistMono-500.woff2') format('woff2');
+    font-weight: 500;
+  }
+
+  :root {
+    --bg: #070b16;
+    --bg-deep: #04070e;
+    --surface: #0f1726;
+    --surface-top: #141e33;
+    --surface-2: #141f37;
+    --border: #222f4c;
+    --border-strong: #36486f;
+    --text: #e9edf6;
+    --text-dim: #8995b0;
+    --text-muted: #5b6580;
+    --blossom: #f0a8c2;
+    --cobalt-ink: #152848;
+    --green: #4ade80;
+    --cyan: #38bdf8;
+    --amber: #facc15;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, #0d172e 0%, var(--bg) 55%, var(--bg-deep) 100%);
+    color: var(--text);
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 28px 32px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kicker {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .sub {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface-top), var(--surface));
+    color: var(--text);
+    font-family: 'Geist', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .btn:hover { border-color: var(--border-strong); }
+
+  .btn.active,
+  .btn.primary {
+    background: var(--blossom);
+    border-color: var(--blossom);
+    color: var(--cobalt-ink);
+    font-weight: 600;
+  }
+
+  .btn.mono {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+  }
+
+  /* Master Transport Bar */
+  .transport {
+    background: linear-gradient(180deg, var(--surface-top), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.12), 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tc {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text);
+    min-width: 118px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tc span { color: var(--text-dim); }
+
+  #scrubber {
+    flex: 1;
+    accent-color: var(--blossom);
+    height: 5px;
+    cursor: pointer;
+  }
+
+  .acts-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .act-chip {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0c111e;
+    color: var(--text-dim);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .act-chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .act-chip.current {
+    background: var(--blossom);
+    border-color: var(--blossom);
+    color: var(--cobalt-ink);
+    font-weight: 600;
+  }
+
+  /* Side-by-Side Stage */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .card-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .model-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .slot-badge {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+  }
+
+  .tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    background: #0c111e;
+  }
+
+  .tag.audio {
+    border-color: rgba(74, 222, 128, 0.35);
+    color: var(--green);
+    background: rgba(74, 222, 128, 0.08);
+  }
+
+  .tag.blind {
+    border-color: rgba(56, 189, 248, 0.35);
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #04070e;
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #04070e;
+  }
+
+  .card-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Comparison Table */
+  .spec-panel {
+    background: linear-gradient(180deg, var(--surface-top), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .spec-title {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 18px;
+    border-bottom: 1px solid #1c2740;
+    vertical-align: top;
+  }
+
+  th {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: #0c111e;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td:first-child {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    width: 190px;
+  }
+
+  .kbd-hint {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  kbd {
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: #0c111e;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <div class="kicker">Linear V2 Bake-Off · Identical 6-Act Concept Brief</div>
+      <h1>Swarm Studio — Four agents. One timeline.</h1>
+      <div class="sub">Claude Opus 5.5 vs. Gemini 4 Neon (built completely blind from DESIGN.linear-v2.md + story brief)</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btn-blind" title="Hide model names for blind evaluation">Blind Mode: Off</button>
+      <button class="btn" id="btn-swap" title="Swap left/right order">Swap Sides</button>
+    </div>
+  </header>
+
+  <section class="transport">
+    <div class="transport-row">
+      <button class="btn primary" id="btn-play">Play Both</button>
+      <button class="btn" id="btn-restart">Restart</button>
+      <button class="btn mono" id="btn-prev-f">-1f</button>
+      <button class="btn mono" id="btn-next-f">+1f</button>
+      <input id="scrubber" type="range" min="0" max="26" step="0.01" value="0" />
+      <div class="tc" id="tc">00.00s <span>/ 26.00s</span></div>
+      <button class="btn mono" id="btn-speed">1.0×</button>
+      <button class="btn mono active" id="btn-mute">Audio: On</button>
+      <button class="btn mono active" id="btn-loop">Loop: On</button>
+    </div>
+    <div class="acts-row" id="acts-row">
+      <button class="act-chip current" data-t="0.0">0:00 · Dispatch</button>
+      <button class="act-chip" data-t="4.6">0:04.6 · Caleb</button>
+      <button class="act-chip" data-t="7.2">0:07.2 · Oda</button>
+      <button class="act-chip" data-t="9.4">0:09.4 · Kai</button>
+      <button class="act-chip" data-t="11.4">0:11.4 · Brandon</button>
+      <button class="act-chip" data-t="14.2">0:14.2 · 2×2 Quad</button>
+      <button class="act-chip" data-t="17.5">0:17.5 · Review</button>
+      <button class="act-chip" data-t="21.6">0:21.6 · Title</button>
+      <button class="act-chip" data-t="24.2">0:24.2 · Lockup</button>
+    </div>
+  </section>
+
+  <section class="grid" id="grid">
+    <!-- Left Card: Opus 5.5 -->
+    <article class="card" id="card-opus">
+      <div class="card-head">
+        <div class="model-name">
+          <span class="slot-badge" data-slot>LEFT</span>
+          <span class="real-name">Claude Opus 5.5</span>
+        </div>
+        <div class="tags">
+          <span class="tag">1920×1080 · 30fps</span>
+          <span class="tag">16× Shutter Blur</span>
+          <span class="tag">Silent</span>
+        </div>
+      </div>
+      <div class="video-wrap">
+        <video id="vid-opus" preload="auto" playsinline muted
+               poster="./swarm-studio-linear-v2/renders/sheet-contact.png"
+               src="./swarm-studio-linear-v2/renders/swarm-studio-linear-v2.mp4"></video>
+      </div>
+      <div class="card-foot">
+        <span>video-projects/swarm-studio-linear-v2/</span>
+        <span>26.00s · 780f · effort: high</span>
+      </div>
+    </article>
+
+    <!-- Right Card: Gemini 4 Neon -->
+    <article class="card" id="card-gemini">
+      <div class="card-head">
+        <div class="model-name">
+          <span class="slot-badge" data-slot>RIGHT</span>
+          <span class="real-name">Gemini 4 Neon</span>
+        </div>
+        <div class="tags">
+          <span class="tag blind">Blind Build</span>
+          <span class="tag">16× Shutter Blur</span>
+          <span class="tag audio">120 BPM Audio</span>
+        </div>
+      </div>
+      <div class="video-wrap">
+        <video id="vid-gemini" preload="auto" playsinline
+               poster="./swarm-studio-gemini-neon/renders/frames/master_contact_sheet.png"
+               src="./swarm-studio-gemini-neon/renders/swarm-studio-gemini-neon.mp4"></video>
+      </div>
+      <div class="card-foot">
+        <span>video-projects/swarm-studio-gemini-neon/</span>
+        <span>26.00s · 780f · thought: high</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="spec-panel" id="spec-panel">
+    <div class="spec-title">Technical &amp; Creative Comparison</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Claude Opus 5.5</th>
+          <th>Gemini 4 Neon (Blind)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Brief &amp; Context</td>
+          <td>Had DESIGN.linear-v2.md + 6-act story brief + explicit anti-clone rule + `full-edit-pass-linear/render.mjs` reference</td>
+          <td>Strictly blind: DESIGN.linear-v2.md + 6-act story brief only; zero code/render references</td>
+        </tr>
+        <tr>
+          <td>Audio &amp; Mix</td>
+          <td>Silent (visuals only)</td>
+          <td>Procedural 120 BPM D-minor synth underscore + beat-synced SFX (`-14.0 LUFS` / `-1.0 dBTP`)</td>
+        </tr>
+        <tr>
+          <td>Motion Blur Engine</td>
+          <td>16-sample 180° shutter temporal averaging, 4 parallel Playwright workers</td>
+          <td>16-sample 180° shutter temporal averaging via FFmpeg `tmix=frames=16`, 8 parallel workers</td>
+        </tr>
+        <tr>
+          <td>Act 1–2 Choreography</td>
+          <td>0–4.2s dispatch → 4.2–12.0s lateral rail (Caleb / Oda / Kai / Brandon) with parked blurred stations</td>
+          <td>0–4.5s dispatch with floating bottom command bar → 4.5–14.0s lateral rail with glowing cyan Bezier wave &amp; word-anchor grid</td>
+        </tr>
+        <tr>
+          <td>Act 3–4 Master Review</td>
+          <td>12.0–15.4s tilted 2×2 quad → 15.4–20.2s player scrub to `00:08:14:22` + twin-label blossom sweep</td>
+          <td>14.0–17.0s symmetrical 2×2 quad → 17.0–21.2s player with stereo meters, safe-frame monitor, `-12f` ripple-trim &amp; blossom sweep</td>
+        </tr>
+        <tr>
+          <td>Act 5–6 Outro</td>
+          <td>20.2–22.8s title fade → 22.8–26.0s dead-still `OperatorOS /ship_` lockup</td>
+          <td>21.2–23.4s title fade → 23.4–26.0s dead-still `OperatorOS /ship_` lockup</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="kbd-hint">
+    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>R</kbd> Restart · <kbd>,</kbd> / <kbd>.</kbd> Step ±1 frame · <kbd>M</kbd> Mute
+  </div>
+</div>
+
+<script>
+(() => {
+  const vA = document.getElementById('vid-opus');
+  const vB = document.getElementById('vid-gemini');
+  const videos = [vA, vB];
+
+  const btnPlay = document.getElementById('btn-play');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnPrevF = document.getElementById('btn-prev-f');
+  const btnNextF = document.getElementById('btn-next-f');
+  const btnSpeed = document.getElementById('btn-speed');
+  const btnMute = document.getElementById('btn-mute');
+  const btnLoop = document.getElementById('btn-loop');
+  const btnBlind = document.getElementById('btn-blind');
+  const btnSwap = document.getElementById('btn-swap');
+  const scrubber = document.getElementById('scrubber');
+  const tc = document.getElementById('tc');
+  const grid = document.getElementById('grid');
+  const specPanel = document.getElementById('spec-panel');
+  const actChips = Array.from(document.querySelectorAll('.act-chip'));
+
+  const SPEEDS = [1.0, 0.5, 1.5];
+  let speedIdx = 0;
+  let loopOn = true;
+  let audioOn = true;
+  let blindOn = false;
+  let swapped = false;
+  let scrubbing = false;
+  const DURATION = 26.0;
+
+  function setBothTime(t) {
+    const clamped = Math.max(0, Math.min(DURATION, t));
+    videos.forEach(v => { v.currentTime = clamped; });
+    updateUI(clamped);
+  }
+
+  function playBoth() {
+    if (vA.currentTime >= DURATION - 0.05) setBothTime(0);
+    // Align clocks before starting
+    vB.currentTime = vA.currentTime;
+    Promise.all(videos.map(v => v.play().catch(() => {})));
+    btnPlay.textContent = 'Pause Both';
+  }
+
+  function pauseBoth() {
+    videos.forEach(v => v.pause());
+    btnPlay.textContent = 'Play Both';
+  }
+
+  function togglePlay() {
+    if (vA.paused) playBoth(); else pauseBoth();
+  }
+
+  function updateUI(t) {
+    if (!scrubbing) scrubber.value = t.toFixed(2);
+    tc.innerHTML = `${t.toFixed(2).padStart(5, '0')}s <span>/ 26.00s</span>`;
+    let activeIdx = 0;
+    actChips.forEach((chip, i) => {
+      if (t >= parseFloat(chip.dataset.t)) activeIdx = i;
+    });
+    actChips.forEach((chip, i) => chip.classList.toggle('current', i === activeIdx));
+  }
+
+  function tick() {
+    if (!vA.paused) {
+      // Keep Gemini tightly synced to Opus within 40ms
+      if (Math.abs(vB.currentTime - vA.currentTime) > 0.04) {
+        vB.currentTime = vA.currentTime;
+      }
+      updateUI(vA.currentTime);
+      if (vA.currentTime >= DURATION - 0.02) {
+        if (loopOn) {
+          setBothTime(0);
+          playBoth();
+        } else {
+          pauseBoth();
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  btnPlay.onclick = togglePlay;
+  btnRestart.onclick = () => { setBothTime(0); playBoth(); };
+  btnPrevF.onclick = () => { pauseBoth(); setBothTime(vA.currentTime - 1 / 30); };
+  btnNextF.onclick = () => { pauseBoth(); setBothTime(vA.currentTime + 1 / 30); };
+
+  scrubber.oninput = () => {
+    scrubbing = true;
+    pauseBoth();
+    setBothTime(parseFloat(scrubber.value));
+  };
+  scrubber.onchange = () => { scrubbing = false; };
+
+  btnSpeed.onclick = () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    const rate = SPEEDS[speedIdx];
+    videos.forEach(v => { v.playbackRate = rate; });
+    btnSpeed.textContent = `${rate.toFixed(1)}×`;
+  };
+
+  btnMute.onclick = () => {
+    audioOn = !audioOn;
+    vB.muted = !audioOn;
+    btnMute.textContent = audioOn ? 'Audio: On' : 'Audio: Muted';
+    btnMute.classList.toggle('active', audioOn);
+  };
+
+  btnLoop.onclick = () => {
+    loopOn = !loopOn;
+    btnLoop.textContent = loopOn ? 'Loop: On' : 'Loop: Off';
+    btnLoop.classList.toggle('active', loopOn);
+  };
+
+  actChips.forEach(chip => {
+    chip.onclick = () => setBothTime(parseFloat(chip.dataset.t));
+  });
+
+  function refreshLabels() {
+    const cards = Array.from(grid.children);
+    cards.forEach((card, i) => {
+      const slot = card.querySelector('[data-slot]');
+      const real = card.querySelector('.real-name');
+      const tags = card.querySelector('.tags');
+      const foot = card.querySelector('.card-foot');
+      slot.textContent = i === 0 ? 'LEFT' : 'RIGHT';
+      if (blindOn) {
+        real.textContent = i === 0 ? 'Cut A' : 'Cut B';
+        tags.style.visibility = 'hidden';
+        foot.style.visibility = 'hidden';
+      } else {
+        real.textContent = card.id === 'card-opus' ? 'Claude Opus 5.5' : 'Gemini 4 Neon';
+        tags.style.visibility = 'visible';
+        foot.style.visibility = 'visible';
+      }
+    });
+    specPanel.style.display = blindOn ? 'none' : 'block';
+  }
+
+  btnBlind.onclick = () => {
+    blindOn = !blindOn;
+    btnBlind.textContent = blindOn ? 'Blind Mode: On' : 'Blind Mode: Off';
+    btnBlind.classList.toggle('active', blindOn);
+    refreshLabels();
+  };
+
+  btnSwap.onclick = () => {
+    swapped = !swapped;
+    const [first, second] = Array.from(grid.children);
+    grid.appendChild(first);
+    refreshLabels();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') { setBothTime(0); playBoth(); }
+    else if (e.key === ',') { pauseBoth(); setBothTime(vA.currentTime - 1 / 30); }
+    else if (e.key === '.') { pauseBoth(); setBothTime(vA.currentTime + 1 / 30); }
+    else if (e.key === 'm' || e.key === 'M') { btnMute.click(); }
+  });
+})();
+</script>
+</body>
+</html>

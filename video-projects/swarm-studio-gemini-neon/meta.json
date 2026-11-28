@@ -1,0 +1,10 @@
+{
+  "id": "swarm-studio-gemini-neon",
+  "name": "Swarm Studio — Four agents. One timeline.",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationSeconds": 26,
+  "totalFrames": 780,
+  "register": "Linear V2 (Cobalt + Blossom)"
+}

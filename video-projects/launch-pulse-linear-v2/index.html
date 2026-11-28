@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, initial-scale=1.0" />
+<title>Launch Pulse — /yt-launch-pulse-check (Linear V2)</title>
+<!--
+  LAUNCH PULSE · Linear V2 (Tier 3 cobalt + blossom) · 30.0s · 1920x1080 @ 30fps
+  Design stage 1280x720, captured at deviceScaleFactor 1.5 by render.mjs.
+  Beat map (no music bed in this build; hits sit on a 0.46s grid ≈ 130 BPM, frame-snapped):
+    B1  0.00–1.50  Ghosted opener "First 24 hours"
+    B2  1.50–4.20  Orbiting telemetry → converge "One radar."
+    B3  4.20–7.40  Tilted T1 alert cascade (cursor clicks ×5)
+    B4  7.40–9.60  Workspace pull-back + optical log-zoom onto /yt-launch-pulse-check
+    B5  9.60–13.00 Macro prompt typing → pull-back → macro send → blossom send flash
+    B6 13.00–16.00 "Diagnosing..." shimmer → agent thread + blossom width-clipped sweep
+    B7 16.00–20.40 YouTube Studio Reach (sunrise-wipe CTR chart, Arm B swap) → split confirm
+    B8 20.40–22.60 Hero "Lock Winner" → blossom ignite → blossom pixel
+    B9 22.60–26.40 Zero-jump metric 3.1% → 9.4% + rising bars
+    B10 26.40–30.0 "One swap." → "Saved." → rack-focus → emblem lockup, dead-still to 30.0
+  Color layers (DESIGN.linear-v2.md §2): cobalt = chrome/type · blossom = user/system action only
+  (fills, edge glows, live cursors, send flash) · semantic hue = data values/status only.
+-->
+<style>
+  @font-face { font-family: 'Geist'; src: url('./assets/fonts/Geist-400.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+  @font-face { font-family: 'Geist'; src: url('./assets/fonts/Geist-500.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+  @font-face { font-family: 'Geist'; src: url('./assets/fonts/Geist-600.woff2') format('woff2'); font-weight: 600; font-style: normal; }
+  @font-face { font-family: 'Geist Mono'; src: url('./assets/fonts/GeistMono-400.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+  @font-face { font-family: 'Geist Mono'; src: url('./assets/fonts/GeistMono-500.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+
+  :root {
+    --bg: #070b16; --deep: #04070e;
+    --surf-top: #141e33; --surf-bot: #0b101c; --card-top: #16213a; --card-bot: #111a2d;
+    --modal-top: #121b2e; --well: #0c111e; --flat: #0f1626; --surf2: #141f37;
+    --bubble: #1b2742; --circle: #2a3a5e;
+    --b-strong: #36486f; --b-inner: #283755; --b-pill: #2c3c5e; --border: #222f4c; --b-card: #25334f; --b-faint: #1c2740;
+    --text: #e9edf6; --chat: #edf0f7; --pill-text: #d3dae8; --bright: #c8d1e3; --typed: #b8c2d6;
+    --code-hi: #99a5bd; --dim: #8995b0; --ph: #6a748e; --code: #6d7894; --ghost: #5b6580;
+    --title: #c6ccd9;
+    --blossom: #f0a8c2; --cobalt: #152848; --glint: rgba(210, 226, 255, 0.16);
+    /* semantic data hues (canonical, never re-keyed) */
+    --red: #f87171; --green: #34d399; --cyan: #38bdf8; --yellow: #fbbf24;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; background: var(--deep); overflow: hidden;
+    font-family: 'Geist', sans-serif; color: var(--text);
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+  #stage { position: relative; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; }
+
+  #bg-deep { position: absolute; inset: 0; background: var(--deep); z-index: 0; }
+  #horizon-glow {
+    position: absolute; left: -12%; width: 124%; bottom: -120px; height: 520px; z-index: 1; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 62% 46% at 50% 96%, rgba(98, 138, 232, 0.62) 0%, rgba(52, 88, 178, 0.42) 30%, rgba(21, 40, 72, 0.30) 55%, rgba(7, 11, 22, 0) 80%);
+  }
+  #vignette {
+    position: absolute; inset: 0; z-index: 40; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(7, 11, 22, 0) 52%, rgba(2, 4, 9, 0.66) 100%);
+  }
+  .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 2; }
+
+  /* ===== B1–B2: opener + orbit ===== */
+  .hero-echo {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(2.8);
+    font-size: 92px; font-weight: 500; letter-spacing: -0.04em; color: rgba(233, 237, 246, 0.11);
+    filter: blur(22px); white-space: nowrap;
+  }
+  .hero-word {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 62px; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; display: flex; align-items: center;
+  }
+  .hero-word .ch { display: inline-block; color: rgb(40, 48, 68); }
+  #orbit-container { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .orbit-tile {
+    position: absolute; left: 0; top: 0; height: 42px; padding: 0 14px 0 12px;
+    display: flex; align-items: center; gap: 9px; white-space: nowrap;
+    border-radius: 12px; background: linear-gradient(180deg, rgba(22, 33, 58, 0.94) 0%, rgba(13, 20, 36, 0.94) 100%);
+    border: 1px solid var(--b-card); box-shadow: inset 0 1px 0 var(--glint), 0 16px 36px rgba(0, 0, 0, 0.55);
+    font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; color: var(--pill-text);
+  }
+  .orbit-tile svg { flex-shrink: 0; }
+  .orbit-tile .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--circle); margin-left: 2px; position: relative; }
+  .orbit-tile .dot i { position: absolute; inset: 0; border-radius: 50%; background: var(--blossom); box-shadow: 0 0 10px rgba(240, 168, 194, 0.55); opacity: 0; }
+
+  /* ===== B3: tilted alert cascade ===== */
+  #cascade-camera { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 42%; }
+  #cascade-stack { position: absolute; left: 50%; top: 50%; width: 680px; margin-left: -340px; margin-top: -213px; transform-style: preserve-3d; }
+  .alert-card {
+    position: relative; height: 74px; margin-bottom: 14px; padding: 0 16px 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-radius: 12px; background: linear-gradient(180deg, var(--surf-top) 0%, var(--flat) 100%);
+    border: 1px solid var(--b-card); box-shadow: inset 0 1px 0 var(--glint), 0 22px 46px rgba(0, 0, 0, 0.6);
+  }
+  .alert-card.hover { border-color: var(--b-strong); }
+  .alert-card.clicked { box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px rgba(240, 168, 194, 0.22), 0 0 22px rgba(240, 168, 194, 0.16), 0 22px 46px rgba(0, 0, 0, 0.6); }
+  .alert-left { display: flex; align-items: center; gap: 14px; }
+  .icon-sq { width: 40px; height: 40px; border-radius: 10px; background: var(--surf2); border: 1px solid var(--b-pill); display: flex; align-items: center; justify-content: center; color: var(--code-hi); flex-shrink: 0; }
+  .alert-title { font-size: 17px; font-weight: 500; color: var(--text); letter-spacing: -0.01em; }
+  .alert-sub { margin-top: 4px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); letter-spacing: 0.02em; }
+  .alert-right { display: flex; align-items: center; gap: 12px; }
+  .chip { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 5px; border: 1px solid; white-space: nowrap; }
+  .chip.red { color: var(--red); background: rgba(248, 113, 113, 0.10); border-color: rgba(248, 113, 113, 0.34); }
+  .chip.green { color: var(--green); background: rgba(52, 211, 153, 0.10); border-color: rgba(52, 211, 153, 0.34); }
+  .chip.cyan { color: var(--cyan); background: rgba(56, 189, 248, 0.10); border-color: rgba(56, 189, 248, 0.34); }
+  .chip.yellow { color: var(--yellow); background: rgba(251, 191, 36, 0.10); border-color: rgba(251, 191, 36, 0.34); }
+  .plus-btn { width: 30px; height: 30px; border-radius: 50%; background: var(--circle); color: var(--bright); display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; }
+  .plus-btn .ok { display: none; }
+  .alert-card.clicked .plus-btn { background: var(--blossom); color: var(--cobalt); }
+  .alert-card.clicked .plus-btn .add { display: none; }
+  .alert-card.clicked .plus-btn .ok { display: block; }
+
+  /* ===== B4: workspace ===== */
+  #workspace-camera { position: absolute; inset: 0; transform-origin: 640px 360px; }
+  .app-window {
+    position: absolute; left: 80px; top: 62px; width: 1120px; height: 596px; display: flex; overflow: hidden;
+    border-radius: 14px; background: linear-gradient(180deg, var(--modal-top) 0%, var(--surf-bot) 100%);
+    border: 1px solid #222f4a; box-shadow: inset 0 1px 0 var(--glint), 0 40px 100px rgba(0, 0, 0, 0.7);
+  }
+  .app-sidebar { width: 246px; flex-shrink: 0; background: var(--well); border-right: 1px solid var(--b-faint); padding: 18px 12px; position: relative; }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; color: var(--text); padding: 0 8px 18px; }
+  .side-label { font-size: 11px; font-weight: 500; color: var(--ghost); padding: 14px 10px 8px; letter-spacing: 0.02em; }
+  .nav { position: relative; }
+  #side-hl { position: absolute; left: 0; right: 0; top: 0; height: 34px; border-radius: 8px; background: var(--surf2); border: 1px solid var(--b-pill); }
+  .nav-item { position: relative; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 13.5px; color: var(--dim); white-space: nowrap; }
+  .nav-item.lit { color: var(--text); }
+  .nav-item.cmd { font-family: var(--mono); font-size: 12.5px; }
+  .nav-item.faded { color: var(--ghost); }
+  .app-main { flex: 1; display: flex; flex-direction: column; }
+  .app-header { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid var(--b-faint); }
+  .app-header-title { font-size: 14px; color: var(--bright); font-weight: 500; }
+  .app-header-meta { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+  .app-tabs { display: flex; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--b-faint); }
+  .app-tab { font-size: 12.5px; color: var(--dim); padding: 6px 12px; border-radius: 7px; }
+  .app-tab.active { color: var(--text); background: var(--surf2); border: 1px solid var(--b-pill); }
+  .group-head { display: flex; justify-content: space-between; padding: 14px 24px 10px; font-size: 12px; color: var(--dim); font-weight: 500; }
+  .row { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid var(--b-faint); font-size: 13.5px; color: var(--pill-text); }
+  .row-l { display: flex; align-items: center; gap: 12px; }
+  .sdot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ghost); }
+  .sdot.green { background: var(--green); border-color: var(--green); }
+  .sdot.red { background: var(--red); border-color: var(--red); box-shadow: 0 0 8px rgba(248, 113, 113, 0.5); }
+  .row-meta { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+  .row-time { font-family: var(--mono); font-size: 11.5px; color: var(--ghost); }
+
+  /* ===== B5: prompt ===== */
+  #prompt-camera { position: absolute; inset: 0; transform-origin: 640px 360px; }
+  .prompt-box {
+    position: absolute; left: 190px; top: 282px; width: 900px; padding: 22px 24px 16px;
+    border-radius: 18px; background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+    border: 1px solid var(--b-card); box-shadow: inset 0 1px 0 var(--glint), 0 40px 100px rgba(0, 0, 0, 0.72);
+  }
+  .prompt-text { height: 36px; display: flex; align-items: center; white-space: nowrap; font-size: 23px; color: var(--text); letter-spacing: -0.005em; }
+  #prompt-cmd { font-family: var(--mono); font-size: 21px; color: var(--bright); white-space: pre; }
+  #prompt-body { white-space: pre; }
+  #prompt-ph { color: var(--ph); display: none; }
+  .inline-pill { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; padding: 4px 10px; border-radius: 7px; background: var(--surf2); border: 1px solid var(--b-pill); color: var(--pill-text); font-size: 15px; font-weight: 500; }
+  .caret { display: inline-block; width: 2px; height: 28px; background: var(--blossom); margin-left: 2px; flex-shrink: 0; }
+  .prompt-footer { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; }
+  .prompt-footer-l { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; color: var(--ph); }
+  .prompt-plus { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--b-pill); display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 16px; font-family: 'Geist'; }
+  #send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--circle); color: var(--text); display: flex; align-items: center; justify-content: center; }
+
+  /* ===== B6: working + thread ===== */
+  #working-text {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 44px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap;
+    background: linear-gradient(90deg, #3e4964 0%, #3e4964 38%, #e9edf6 50%, #3e4964 62%, #3e4964 100%);
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  #thread-wrap { position: absolute; left: 50%; top: 50%; width: 780px; opacity: 0; }
+  .user-bubble { margin-left: auto; width: fit-content; max-width: 640px; padding: 12px 16px; border-radius: 16px; background: var(--bubble); color: var(--chat); font-size: 16px; display: flex; align-items: center; white-space: nowrap; }
+  .user-bubble .m { font-family: var(--mono); font-size: 14.5px; color: var(--bright); margin-right: 8px; }
+  .user-bubble .inline-pill { font-size: 12.5px; padding: 3px 8px; margin-left: 10px; }
+  .agent { margin-top: 22px; }
+  .agent-head { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .agent-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--surf2); border: 1px solid var(--b-pill); display: flex; align-items: center; justify-content: center; }
+  .agent-p { margin-top: 12px; font-size: 17px; line-height: 1.55; color: var(--text); }
+  .agent-p .d { color: var(--dim); }
+  .stat-row { margin-top: 14px; display: flex; gap: 10px; }
+  .stat-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 7px; font-family: var(--mono); font-size: 13px; font-weight: 500; border: 1px solid; }
+  .stat-pill .sd { width: 7px; height: 7px; border-radius: 50%; }
+  .stat-pill.red { color: var(--red); background: rgba(248, 113, 113, 0.09); border-color: rgba(248, 113, 113, 0.32); }
+  .stat-pill.red .sd { background: var(--red); }
+  .stat-pill.green { color: var(--green); background: rgba(52, 211, 153, 0.09); border-color: rgba(52, 211, 153, 0.32); }
+  .stat-pill.green .sd { background: var(--green); }
+  .stat-pill.neutral { color: var(--pill-text); background: var(--surf2); border-color: var(--b-pill); }
+  .tool-card { margin-top: 18px; border-radius: 12px; border: 1px solid var(--b-card); background: linear-gradient(180deg, var(--surf-top) 0%, var(--flat) 100%); box-shadow: inset 0 1px 0 var(--glint); padding: 14px 16px; }
+  .tool-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12.5px; color: var(--bright); }
+  .tool-head .d { color: var(--dim); }
+  .genrow { position: relative; margin-top: 12px; height: 38px; border-radius: 7px; overflow: hidden; background: var(--well); border: 1px solid var(--b-inner); }
+  .genlabel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.14em; color: var(--text); white-space: nowrap; }
+  .gen-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; background: var(--blossom); }
+  .fill-label { width: 746px; color: var(--cobalt); }
+  .genlabel-b { opacity: 0; }
+
+  /* ===== B7: YouTube Studio + split ===== */
+  #studio-camera { position: absolute; inset: 0; transform-origin: 640px 360px; }
+  #studio-persp { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 30% 45%; }
+  #studio-panel {
+    position: absolute; left: 34px; top: 66px; width: 800px; height: 588px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(163deg, #141e33 0%, #0f1626 48%, #0a0f1b 100%);
+    border: 1px solid var(--b-card);
+    box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.12), inset 0 -70px 90px rgba(0, 0, 0, 0.45), 0 50px 120px rgba(0, 0, 0, 0.8);
+    transform-origin: 50% 50%;
+  }
+  .yt-top { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid var(--b-faint); }
+  .yt-brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .yt-search { width: 260px; height: 28px; border-radius: 7px; background: var(--well); border: 1px solid var(--b-faint); font-size: 12px; color: var(--ph); display: flex; align-items: center; padding: 0 10px; }
+  .yt-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--circle); }
+  .yt-title-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; }
+  .yt-title { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .yt-range { font-family: var(--mono); font-size: 11.5px; color: var(--bright); padding: 5px 10px; border-radius: 7px; border: 1px solid var(--b-pill); background: var(--surf2); }
+  .yt-tabs { display: flex; gap: 22px; padding: 12px 20px 0; border-bottom: 1px solid var(--b-faint); }
+  .yt-tab { font-size: 13px; color: var(--dim); padding-bottom: 10px; font-weight: 500; }
+  .yt-tab.active { color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
+  .kpis { display: flex; gap: 10px; padding: 14px 20px 0; }
+  .kpi { flex: 1; border-radius: 10px; background: var(--well); border: 1px solid var(--b-faint); padding: 10px 12px; }
+  .kpi.focus { border-color: var(--b-strong); background: var(--surf2); }
+  .kpi-l { font-size: 11.5px; color: var(--dim); }
+  .kpi-v { margin-top: 4px; font-size: 22px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kpi-d { margin-top: 2px; font-family: var(--mono); font-size: 10.5px; }
+  .chart-wrap { display: flex; gap: 14px; padding: 14px 20px 0; }
+  .chart-card { position: relative; width: 540px; height: 300px; border-radius: 10px; background: var(--well); border: 1px solid var(--b-faint); }
+  .chart-legend { position: absolute; left: 14px; top: 11px; display: flex; gap: 16px; font-size: 11.5px; color: var(--dim); }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .chart-svg, #series-clip { position: absolute; left: 10px; top: 40px; width: 520px; height: 230px; }
+  #series-clip { clip-path: inset(0 100% 0 0); }
+  #series-clip svg { width: 520px; height: 230px; overflow: visible; }
+  #wipe-glow { position: absolute; top: 46px; width: 44px; height: 200px; margin-left: -22px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(200, 216, 255, 0.28) 0%, rgba(120, 150, 230, 0.12) 45%, rgba(7, 11, 22, 0) 75%); opacity: 0; }
+  #swap-marker { position: absolute; top: 40px; height: 230px; width: 0; border-left: 1.5px dashed var(--code-hi); opacity: 0; }
+  #swap-tag { position: absolute; top: -4px; left: 6px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; padding: 3px 7px; border-radius: 4px; background: var(--blossom); color: var(--cobalt); white-space: nowrap; }
+  .axis-x { position: absolute; left: 10px; bottom: 10px; width: 520px; height: 14px; font-family: var(--mono); font-size: 10px; color: var(--ghost); }
+  .axis-x span { position: absolute; transform: translateX(-50%); }
+  .thumb-col { width: 196px; display: flex; flex-direction: column; gap: 10px; }
+  .thumb-head { font-size: 12px; color: var(--dim); font-weight: 500; display: flex; justify-content: space-between; }
+  .thumb-card { position: relative; border-radius: 9px; border: 1px solid var(--b-faint); background: var(--well); padding: 8px; }
+  .thumb-img { position: relative; width: 178px; height: 100px; border-radius: 6px; overflow: hidden; }
+  .thumb-meta { margin-top: 7px; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .live-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.1em; padding: 2px 6px; border-radius: 4px; background: var(--blossom); color: var(--cobalt); opacity: 0; }
+  /* foreign content: thumbnail mocks keep native color (V2 foreign-content rule) */
+  .thumb-a { background: linear-gradient(135deg, #3b4152 0%, #232733 100%); }
+  .thumb-b { background: linear-gradient(135deg, #ff8a3d 0%, #ff4f6d 55%, #7b2cbf 100%); }
+  .thumb-face { position: absolute; right: 10px; bottom: 0; width: 56px; height: 74px; border-radius: 28px 28px 6px 6px; }
+  .thumb-a .thumb-face { background: #5a6070; }
+  .thumb-b .thumb-face { background: #f6c9a4; }
+  .thumb-txt { position: absolute; left: 10px; top: 14px; font-size: 15px; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
+  .thumb-a .thumb-txt { color: #9aa0ad; }
+  .thumb-b .thumb-txt { color: #ffffff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+
+  #claude-panel {
+    position: absolute; left: 862px; top: 112px; width: 392px; height: 496px; border-radius: 14px; padding: 18px;
+    background: linear-gradient(180deg, var(--modal-top) 0%, var(--surf-bot) 100%); border: 1px solid #222f4a;
+    box-shadow: inset 0 1px 0 var(--glint), 0 40px 100px rgba(0, 0, 0, 0.7);
+  }
+  .cp-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--b-faint); font-size: 14px; font-weight: 500; color: var(--text); }
+  .cp-head .d { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .cp-user { margin-top: 14px; margin-left: auto; width: fit-content; padding: 8px 12px; border-radius: 12px; background: var(--bubble); font-family: var(--mono); font-size: 12px; color: var(--bright); }
+  .cp-steps { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .cp-step { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12px; color: var(--pill-text); }
+  .cp-step .ck { color: var(--green); }
+  .cp-step .d { color: var(--dim); margin-left: auto; }
+  .cp-confirm { margin-top: 18px; border-radius: 12px; border: 1px solid var(--b-strong); background: linear-gradient(180deg, var(--surf-top) 0%, var(--flat) 100%); padding: 14px; opacity: 0; box-shadow: inset 0 1px 0 var(--glint); }
+  .cp-confirm-h { font-size: 15px; font-weight: 600; color: var(--text); }
+  .cp-confirm-v { margin-top: 8px; font-family: var(--mono); font-size: 13.5px; color: var(--pill-text); white-space: nowrap; }
+  .cp-confirm-v .r { color: var(--red); } .cp-confirm-v .g { color: var(--green); }
+  .cp-confirm-s { margin-top: 6px; font-size: 12.5px; color: var(--dim); }
+
+  /* ===== B8: Lock Winner ===== */
+  #lock-btn {
+    position: absolute; left: 50%; top: 50%; width: 300px; height: 80px; display: flex; align-items: center; justify-content: center; gap: 12px;
+    border-radius: 40px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); overflow: hidden; white-space: nowrap;
+    border: 1px solid var(--b-strong);
+  }
+  #lock-pixel { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 3px; background: var(--blossom); box-shadow: 0 0 14px rgba(240, 168, 194, 0.9), 0 0 42px rgba(240, 168, 194, 0.5); opacity: 0; }
+
+  /* ===== B9: metric ===== */
+  .metric-wrap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 110px; }
+  .metric-left { position: relative; width: 420px; flex-shrink: 0; }
+  .metric-lbl { font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; color: var(--dim); text-transform: uppercase; }
+  .metric-num-box { position: relative; width: 420px; height: 160px; flex-shrink: 0; }
+  .metric-val, .metric-echo { position: absolute; left: 0; top: 0; width: 420px; font-size: 150px; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 160px; color: var(--text); white-space: nowrap; }
+  .metric-echo { color: rgba(233, 237, 246, 0.10); filter: blur(18px); transform: scale(1.18); transform-origin: left center; }
+  .metric-sub { font-size: 30px; font-weight: 500; color: var(--bright); letter-spacing: -0.01em; opacity: 0; }
+  .metric-sub .g { color: var(--green); }
+  .metric-bars { position: relative; width: 300px; height: 380px; flex-shrink: 0; }
+  .bar-col { position: absolute; bottom: 40px; width: 96px; height: 300px; }
+  .bar-col.a { left: 20px; } .bar-col.b { left: 184px; }
+  .bar-rect { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px 8px 3px 3px; transform-origin: bottom center; transform: scaleY(0); }
+  .bar-rect.a { height: 98.9px; background: linear-gradient(180deg, #2f4068 0%, #1b2742 100%); border: 1px solid var(--b-strong); }
+  .bar-rect.b { height: 300px; background: linear-gradient(180deg, #4ff0b8 0%, #10b981 55%, #065f46 100%); box-shadow: 0 0 30px rgba(52, 211, 153, 0.45), 0 0 80px rgba(52, 211, 153, 0.18); }
+  .bar-lbl { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-family: var(--mono); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0; }
+  .bar-lbl.a { color: var(--dim); } .bar-lbl.b { color: var(--green); }
+  .bar-cap { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ghost); }
+  .bar-base { position: absolute; left: 0; right: 0; bottom: 40px; height: 1px; background: var(--b-inner); }
+
+  /* ===== B10: outro ===== */
+  .bg-card { position: absolute; width: 290px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, var(--surf-top) 0%, var(--flat) 100%); border: 1px solid var(--b-card); box-shadow: inset 0 1px 0 var(--glint), 0 20px 50px rgba(0, 0, 0, 0.6); }
+  .bg-card-code { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--ghost); }
+  .bg-card-title { margin-top: 6px; font-size: 15px; font-weight: 500; color: var(--bright); }
+  .bg-card .chip { display: inline-block; margin-top: 10px; }
+  #outro-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+  .outro-title { margin-top: 26px; font-family: var(--mono); font-size: 30px; font-weight: 500; color: var(--title); letter-spacing: -0.01em; display: flex; align-items: center; }
+  .outro-title .us { color: var(--blossom); margin-left: 2px; }
+  .outro-sub { margin-top: 12px; font-size: 15px; color: var(--dim); }
+
+  /* ===== cursor + controls ===== */
+  #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; pointer-events: none; z-index: 50; opacity: 0; transform-origin: 6px 4px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7)); }
+  #controls { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: rgba(12, 17, 30, 0.92); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; z-index: 100; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  #controls button { background: var(--surf2); color: var(--text); border: 1px solid var(--b-pill); border-radius: 6px; padding: 4px 10px; font-family: inherit; font-size: 12px; }
+  #controls input { width: 420px; }
+  body.render-mode #controls { display: none !important; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="bg-deep"></div>
+    <div id="horizon-glow"></div>
+
+    <!-- B1–B2: OPENER + ORBIT + CONVERGE -->
+    <div id="scene-intro" class="scene">
+      <div id="intro-echo" class="hero-echo">First 24 hours</div>
+      <div id="intro-w1" class="hero-word" data-text="First 24 hours"></div>
+      <div id="intro-w2" class="hero-word" data-text="decide everything." style="opacity:0;font-size:54px;font-weight:400;"></div>
+      <div id="intro-w3" class="hero-word" data-text="One radar." style="opacity:0;font-size:66px;z-index:6;"></div>
+      <div id="orbit-container"></div>
+    </div>
+
+    <!-- B3: TILTED T1 ALERT CASCADE -->
+    <div id="scene-cascade" class="scene">
+      <div id="cascade-camera">
+        <div id="cascade-stack">
+          <div class="alert-card">
+            <div class="alert-left">
+              <div class="icon-sq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <div><div class="alert-title">T1 Check · 4h post-publish</div><div class="alert-sub">/yt-launch-pulse-check · auto-run</div></div>
+            </div>
+            <div class="alert-right"><span class="chip cyan">T+4h</span><div class="plus-btn"><span class="add">+</span><svg class="ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+          </div>
+          <div class="alert-card">
+            <div class="alert-left">
+              <div class="icon-sq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg></div>
+              <div><div class="alert-title">CTR 3.1% · −2.4% vs median</div><div class="alert-sub">Impressions 18.4K · Browse 62%</div></div>
+            </div>
+            <div class="alert-right"><span class="chip red">Below</span><div class="plus-btn"><span class="add">+</span><svg class="ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+          </div>
+          <div class="alert-card">
+            <div class="alert-left">
+              <div class="icon-sq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 4 12 3-8 2 2h4"/></svg></div>
+              <div><div class="alert-title">30s Retention 71% · Hook strong</div><div class="alert-sub">AVD 4:12 · above channel p75</div></div>
+            </div>
+            <div class="alert-right"><span class="chip green">Healthy</span><div class="plus-btn"><span class="add">+</span><svg class="ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+          </div>
+          <div class="alert-card">
+            <div class="alert-left">
+              <div class="icon-sq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></div>
+              <div><div class="alert-title">Diagnosis: Packaging bottleneck</div><div class="alert-sub">Viewers stay · the click isn't earned</div></div>
+            </div>
+            <div class="alert-right"><span class="chip yellow">High</span><div class="plus-btn"><span class="add">+</span><svg class="ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+          </div>
+          <div class="alert-card">
+            <div class="alert-left">
+              <div class="icon-sq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg></div>
+              <div><div class="alert-title">Arm B backup queued</div><div class="alert-sub">thumb_armB_v2.png · ready to swap</div></div>
+            </div>
+            <div class="alert-right"><div class="plus-btn"><span class="add">+</span><svg class="ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B4: WORKSPACE + SIDEBAR MACRO -->
+    <div id="scene-workspace" class="scene">
+      <div id="workspace-camera">
+        <div class="app-window" id="app-window">
+          <div class="app-sidebar">
+            <div class="brand">
+              <svg width="20" height="20" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="44" fill="#c6ccd9"/><path d="M16 66 L66 16 M28 78 L78 28 M44 86 L86 44" stroke="#0c111e" stroke-width="9" stroke-linecap="round"/></svg>
+              OperatorOS
+            </div>
+            <div class="nav">
+              <div id="side-hl"></div>
+              <div class="nav-item" id="nav-0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</div>
+              <div class="nav-item" id="nav-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</div>
+              <div class="nav-item" id="nav-2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="9" height="14" rx="1.5"/><rect x="13" y="5" width="9" height="14" rx="1.5"/></svg>A/B Thumbnails</div>
+              <div class="nav-item cmd" id="nav-3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg>/yt-launch-pulse-check</div>
+            </div>
+            <div class="side-label">Launches</div>
+            <div class="nav-item faded">launch-ep12 · live</div>
+            <div class="nav-item faded">Shorts queue</div>
+            <div class="nav-item faded">Comment desk</div>
+          </div>
+          <div class="app-main">
+            <div class="app-header">
+              <div class="app-header-title">Launch Pulse <span style="color:#5b6580;font-weight:400;">/</span> launch-ep12</div>
+              <div class="app-header-meta">Published 4h 12m ago</div>
+            </div>
+            <div class="app-tabs"><div class="app-tab active">Pulse</div><div class="app-tab">Reach</div><div class="app-tab">Thumbnails</div><div class="app-tab">Comments</div></div>
+            <div class="group-head"><span>Launch checkpoints · first 24 hours</span><span>5</span></div>
+            <div class="row"><div class="row-l"><span class="sdot green"></span>T0 · Publish &amp; packaging snapshot<span class="row-meta">Arm A live</span></div><div class="row-time">00:00</div></div>
+            <div class="row"><div class="row-l"><span class="sdot red"></span>T1 · 4h check — CTR below median<span class="row-meta">3.1% · −2.4%</span></div><div class="row-time">04:00</div></div>
+            <div class="row"><div class="row-l"><span class="sdot"></span>T2 · 8h re-check · velocity<span class="row-meta">views / hr</span></div><div class="row-time">08:00</div></div>
+            <div class="row"><div class="row-l"><span class="sdot"></span>T3 · 12h · Browse vs Suggested<span class="row-meta">traffic mix</span></div><div class="row-time">12:00</div></div>
+            <div class="row"><div class="row-l"><span class="sdot"></span>T4 · 24h verdict · lock winner<span class="row-meta">A/B result</span></div><div class="row-time">24:00</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B5: MACRO PROMPT → SEND -->
+    <div id="scene-prompt" class="scene">
+      <div id="prompt-camera">
+        <div class="prompt-box" id="prompt-box">
+          <div class="prompt-text" id="prompt-text"><span id="prompt-cmd"></span><span id="prompt-body"></span><span id="prompt-ph">Ask Claude Code…</span><span class="inline-pill" id="prompt-pill" style="display:none;">✦ YouTube Studio</span><span class="caret" id="prompt-caret"></span></div>
+          <div class="prompt-footer">
+            <div class="prompt-footer-l"><span class="prompt-plus">+</span><span>Claude Code · OperatorOS</span></div>
+            <div id="send-btn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B6: WORKING SHIMMER → AGENT THREAD -->
+    <div id="scene-working" class="scene">
+      <div id="working-text">Diagnosing...</div>
+      <div id="thread-wrap">
+        <div class="user-bubble"><span class="m">/yt-launch-pulse-check</span>diagnose &amp; swap to Arm B<span class="inline-pill">✦ YouTube Studio</span></div>
+        <div class="agent">
+          <div class="agent-head"><span class="agent-mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#99a5bd" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></span>Read T1 telemetry · 4h post-publish ▸</div>
+          <div class="agent-p">Viewers who click are staying. <span class="d">The click itself is the problem —</span> packaging is the bottleneck. Swapping to backup Arm B.</div>
+          <div class="stat-row">
+            <span class="stat-pill red" id="sp-0"><span class="sd"></span>CTR 3.1%</span>
+            <span class="stat-pill green" id="sp-1"><span class="sd"></span>Hook 71%</span>
+            <span class="stat-pill neutral" id="sp-2">Impr. 18.4K</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-head"><span>youtube.thumbnails.set</span><span class="d">Arm B · thumb_armB_v2.png</span></div>
+            <div class="genrow">
+              <span class="genlabel genlabel-a">SWAPPING ARM B → LIVE</span>
+              <span class="genlabel genlabel-b">ARM B LIVE ✓</span>
+              <span class="gen-fill" id="gen-fill">
+                <span class="genlabel fill-label genlabel-a">SWAPPING ARM B → LIVE</span>
+                <span class="genlabel fill-label genlabel-b">ARM B LIVE ✓</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B7: YOUTUBE STUDIO LIVE ANALYTICS → SPLIT CONFIRM -->
+    <div id="scene-studio" class="scene">
+      <div id="studio-camera">
+        <div id="studio-persp">
+          <div id="studio-panel">
+            <div class="yt-top">
+              <div class="yt-brand"><svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" rx="5" fill="#ff0033"/><path d="M10.5 5.2v7.6L17 9z" fill="#fff"/></svg>Studio</div>
+              <div class="yt-search">Search across your channel</div>
+              <div class="yt-avatar"></div>
+            </div>
+            <div class="yt-title-row"><div class="yt-title">Video analytics</div><div class="yt-range">First 24 hours · live ▾</div></div>
+            <div class="yt-tabs"><span class="yt-tab">Overview</span><span class="yt-tab active">Reach</span><span class="yt-tab">Engagement</span><span class="yt-tab">Audience</span></div>
+            <div class="kpis">
+              <div class="kpi"><div class="kpi-l">Impressions</div><div class="kpi-v" id="kpi-impr">18.4K</div><div class="kpi-d" style="color:#8995b0;">Browse 62%</div></div>
+              <div class="kpi focus"><div class="kpi-l">Impressions CTR</div><div class="kpi-v" id="kpi-ctr">3.1%</div><div class="kpi-d" id="kpi-ctr-d" style="color:#f87171;">−2.4% vs median</div></div>
+              <div class="kpi"><div class="kpi-l">Views / hr</div><div class="kpi-v" id="kpi-vph">212</div><div class="kpi-d" id="kpi-vph-d" style="color:#8995b0;">velocity</div></div>
+              <div class="kpi"><div class="kpi-l">Avg view duration</div><div class="kpi-v">4:12</div><div class="kpi-d" style="color:#34d399;">Hook 71%</div></div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-card" id="chart-card">
+                <div class="chart-legend"><span><i style="background:#f87171;"></i><i style="background:#34d399;margin-left:-4px;"></i>Impressions CTR</span><span><i style="background:#38bdf8;"></i>Views / hr</span></div>
+                <svg class="chart-svg" viewBox="0 0 520 230" id="chart-grid"></svg>
+                <div id="swap-marker"><span id="swap-tag">ARM B SWAP</span></div>
+                <div id="series-clip"><svg viewBox="0 0 520 230" id="chart-series"></svg></div>
+                <div id="wipe-glow"></div>
+                <div class="axis-x" id="axis-x"></div>
+              </div>
+              <div class="thumb-col">
+                <div class="thumb-head"><span>Thumbnail test</span><span style="font-family:var(--mono);font-size:11px;">A / B</span></div>
+                <div class="thumb-card" id="thumb-a-card">
+                  <div class="thumb-img thumb-a"><div class="thumb-txt">How I edit<br/>videos now</div><div class="thumb-face"></div></div>
+                  <div class="thumb-meta"><span>Arm A</span><span style="color:#f87171;">3.1%</span></div>
+                </div>
+                <div class="thumb-card" id="thumb-b-card">
+                  <div class="thumb-img thumb-b"><div class="thumb-txt">I STOPPED<br/>EDITING</div><div class="thumb-face"></div></div>
+                  <div class="thumb-meta"><span>Arm B <span class="live-tag" id="live-tag">LIVE</span></span><span id="thumb-b-ctr" style="color:#34d399;">—</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="claude-panel">
+          <div class="cp-head"><span>Claude Code</span><span class="d">launch-ep12 · T1</span></div>
+          <div class="cp-user">/yt-launch-pulse-check diagnose &amp; swap</div>
+          <div class="cp-steps">
+            <div class="cp-step"><span class="ck">✓</span>T1 telemetry read<span class="d">4h 00m</span></div>
+            <div class="cp-step"><span class="ck">✓</span>Diagnosis · packaging<span class="d">CTR &lt; median</span></div>
+            <div class="cp-step"><span class="ck">✓</span>youtube.thumbnails.set(armB)<span class="d">4h 12m</span></div>
+            <div class="cp-step"><span class="ck">✓</span>Re-check · T1 + 108m<span class="d">6h 00m</span></div>
+          </div>
+          <div class="cp-confirm" id="cp-confirm">
+            <div class="cp-confirm-h">Arm B is winning.</div>
+            <div class="cp-confirm-v">CTR <span class="r">3.1%</span> → <span class="g">9.4%</span> · <span class="g">+203%</span> velocity</div>
+            <div class="cp-confirm-s">Recommend: lock Arm B as the winner.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B8: HERO LOCK WINNER -->
+    <div id="scene-lock" class="scene">
+      <div id="lock-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Lock Winner</span>
+      </div>
+      <div id="lock-pixel"></div>
+    </div>
+
+    <!-- B9: ZERO-JUMP METRIC -->
+    <div id="scene-metric" class="scene">
+      <div class="metric-wrap">
+        <div class="metric-left">
+          <div class="metric-lbl">Impressions CTR · Arm B</div>
+          <div class="metric-num-box">
+            <div class="metric-echo" id="metric-echo">3.1%</div>
+            <div class="metric-val" id="metric-val">3.1%</div>
+          </div>
+          <div class="metric-sub" id="metric-sub"><span class="g">3.0×</span> CTR</div>
+        </div>
+        <div class="metric-bars">
+          <div class="bar-base"></div>
+          <div class="bar-col a"><div class="bar-rect a" id="bar-a"></div><div class="bar-lbl a" id="bar-a-lbl">3.1%</div><div class="bar-cap">ARM A</div></div>
+          <div class="bar-col b"><div class="bar-rect b" id="bar-b"></div><div class="bar-lbl b" id="bar-b-lbl">3.1%</div><div class="bar-cap">ARM B</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B10: TWO-STEP OUTRO + EMBLEM -->
+    <div id="scene-outro" class="scene">
+      <div id="collage-layer" style="position:absolute;inset:0;">
+        <div class="bg-card" style="left:70px;top:70px;"><div class="bg-card-code">T1 · 4H CHECK</div><div class="bg-card-title">CTR flagged below median</div><span class="chip red">3.1%</span></div>
+        <div class="bg-card" style="right:70px;top:92px;"><div class="bg-card-code">DIAGNOSIS</div><div class="bg-card-title">Packaging bottleneck</div><span class="chip yellow">High</span></div>
+        <div class="bg-card" style="left:96px;bottom:78px;"><div class="bg-card-code">ARM B · SWAPPED</div><div class="bg-card-title">Backup thumbnail live</div><span class="chip green">Live</span></div>
+        <div class="bg-card" style="right:92px;bottom:70px;"><div class="bg-card-code">T1 + 108M</div><div class="bg-card-title">Velocity +203%</div><span class="chip green">9.4% CTR</span></div>
+      </div>
+      <div id="saved-word" class="hero-word" data-text="One swap. Saved." style="font-size:64px;"></div>
+      <div id="outro-wrap">
+        <svg id="outro-logo" width="88" height="88" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="44" fill="#c6ccd9"/>
+          <path d="M16 66 L66 16 M28 78 L78 28 M44 86 L86 44" stroke="#04070e" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <div class="outro-title">/yt-launch-pulse-check<span class="us">_</span></div>
+        <div class="outro-sub">Claude Code × OperatorOS</div>
+      </div>
+    </div>
+
+    <div id="vignette"></div>
+
+    <svg id="cursor" viewBox="0 0 36 36" fill="none">
+      <path d="M6 4L6 29L13.2 22.4L18.4 33L22.6 31L17.4 20.4L27 20.4L6 4Z" fill="#070b16" stroke="#e9edf6" stroke-width="2.1" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<div id="controls">
+  <button id="btn-play">Pause</button>
+  <button id="btn-replay">Replay</button>
+  <input id="scrubber" type="range" min="0" max="30" step="0.01" value="0" />
+  <span id="time-lbl">00.00 / 30.0s</span>
+</div>
+
+<script>
+(() => {
+  const DURATION = 30.0;
+  const params = new URLSearchParams(location.search);
+  const RENDER_MODE = params.get('render') === '1';
+  if (RENDER_MODE) document.body.classList.add('render-mode');
+
+  const stage = document.getElementById('stage');
+  function fitStage() {
+    if (RENDER_MODE) { stage.style.transform = 'none'; return; }
+    stage.style.transform = `scale(${Math.min(window.innerWidth / 1280, window.innerHeight / 720)})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // ---------- math ----------
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+  const eOut3 = x => 1 - Math.pow(1 - x, 3);
+  const eIO3 = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const eOut4 = x => 1 - Math.pow(1 - x, 4);
+  const eIO4 = x => x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+  const eOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const sineIO = x => -(Math.cos(Math.PI * x) - 1) / 2;
+  const $ = id => document.getElementById(id);
+  const setBlur = (el, px) => { el.style.filter = px > 0.15 ? `blur(${px.toFixed(2)}px)` : 'none'; };
+
+  // Optical logarithmic zoom-to-point (DESIGN.linear.md §6, Agent Launch build).
+  // Camera transform = scale(sc) translate(tx,ty) about the stage centre (640,360).
+  // To centre local point P: t = (640 - P.x, 360 - P.y).
+  function opticalZoom(s0, s1, tx0, ty0, tx1, ty1, p) {
+    const sc = s0 * Math.pow(s1 / s0, p);
+    const panP = Math.abs(s1 - s0) < 0.001 ? p : (1 / s0 - 1 / sc) / (1 / s0 - 1 / s1);
+    return `scale(${sc.toFixed(5)}) translate3d(${lerp(tx0, tx1, panP).toFixed(3)}px, ${lerp(ty0, ty1, panP).toFixed(3)}px, 0)`;
+  }
+  // Transform-independent centre of el in root's local coords (offset chain).
+  function localCenter(el, root) {
+    let x = el.offsetWidth / 2, y = el.offsetHeight / 2, n = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x, y };
+  }
+  // Projected centre of el in stage coords (after all transforms) — used to aim the cursor.
+  function stageCenter(el) {
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / 1280;
+    return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k };
+  }
+
+  // ---------- hero words (per-char luminance sweep, cool-cast) ----------
+  function initWord(el) {
+    el.innerHTML = '';
+    return [...(el.dataset.text || '')].map(ch => {
+      const s = document.createElement('span');
+      s.className = 'ch'; s.textContent = ch === ' ' ? ' ' : ch;
+      el.appendChild(s); return s;
+    });
+  }
+  const LO = [40, 48, 68];
+  function sweep(spans, p, hi = [233, 237, 246]) {
+    const n = spans.length;
+    for (let i = 0; i < n; i++) {
+      const q = eOut3(clamp((p * (n + 5) - i) / 5, 0, 1));
+      spans[i].style.color = `rgb(${Math.round(lerp(LO[0], hi[0], q))},${Math.round(lerp(LO[1], hi[1], q))},${Math.round(lerp(LO[2], hi[2], q))})`;
+    }
+  }
+  const w1 = initWord($('intro-w1')), w2 = initWord($('intro-w2')), w3 = initWord($('intro-w3'));
+  const savedSpans = initWord($('saved-word'));
+  const SAVED_SPLIT = 'One swap. '.length;
+
+  // ---------- orbit telemetry tiles ----------
+  const ICON = {
+    ctr: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    avd: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hook: '<path d="M3 12h3l2-6 4 12 3-8 2 2h4"/>',
+    impr: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    browse: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    sugg: '<rect x="3" y="4" width="11" height="8" rx="1.5"/><path d="M3 16h11M3 20h7M18 6v12"/>',
+    vel: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    com: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
+  };
+  const TILES = [['ctr', 'CTR %'], ['avd', 'AVD'], ['hook', '30s Hook'], ['impr', 'Impressions'], ['browse', 'Browse'], ['sugg', 'Suggested'], ['vel', 'Velocity'], ['com', 'Comments']];
+  const orbitEl = $('orbit-container');
+  const tiles = TILES.map(([k, label], i) => {
+    const d = document.createElement('div');
+    d.className = 'orbit-tile';
+    d.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#99a5bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span>${label}</span><span class="dot"><i></i></span>`;
+    orbitEl.appendChild(d);
+    const ca = (i / TILES.length) * Math.PI * 2 - Math.PI / 2 + Math.PI / 8;
+    return {
+      el: d, lit: d.querySelector('.dot i'),
+      base: (i / TILES.length) * Math.PI * 2 - Math.PI / 2,
+      cx: Math.cos(ca) * 318, cy: Math.sin(ca) * 132, far: i % 3 === 1
+    };
+  });
+
+  // ---------- chart data (deterministic) ----------
+  const X = h => 44 + (h / 6) * 460;
+  const Yc = pct => 200 - (pct / 12) * 180;
+  const Yv = v => 200 - (v / 800) * 180;
+  const SWAP_H = 4.2;
+  const CTR_PRE = [[0, 5.2], [0.5, 4.4], [1, 3.8], [1.5, 3.5], [2, 3.3], [2.5, 3.2], [3, 3.1], [3.5, 3.05], [4.2, 3.1]];
+  const CTR_POST = [[4.2, 3.1], [4.5, 4.6], [4.8, 6.3], [5.1, 7.6], [5.4, 8.5], [5.7, 9.0], [6, 9.4]];
+  const VPH = [[0, 380], [0.5, 300], [1, 250], [1.5, 222], [2, 214], [2.5, 210], [3, 206], [3.5, 208], [4.2, 212], [4.5, 300], [4.8, 420], [5.1, 520], [5.4, 590], [5.7, 625], [6, 640]];
+  function smoothPath(pts) {
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  const interp = (pts, h) => {
+    if (h <= pts[0][0]) return pts[0][1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (h <= pts[i + 1][0]) return lerp(pts[i][1], pts[i + 1][1], (h - pts[i][0]) / (pts[i + 1][0] - pts[i][0]));
+    }
+    return pts[pts.length - 1][1];
+  };
+  (function buildChart() {
+    let g = '';
+    [0, 4, 8, 12].forEach(p => {
+      g += `<line x1="44" x2="504" y1="${Yc(p)}" y2="${Yc(p)}" stroke="#1c2740" stroke-width="1"/>`;
+      g += `<text x="36" y="${Yc(p) + 3.5}" text-anchor="end" font-family="Geist Mono" font-size="10" fill="#5b6580">${p}%</text>`;
+    });
+    g += `<text x="512" y="${Yv(800) + 3.5}" font-family="Geist Mono" font-size="9" fill="#5b6580">800</text>`;
+    $('chart-grid').innerHTML = g;
+    const pre = CTR_PRE.map(([h, v]) => [X(h), Yc(v)]);
+    const post = CTR_POST.map(([h, v]) => [X(h), Yc(v)]);
+    const vph = VPH.map(([h, v]) => [X(h), Yv(v)]);
+    const area = (pts) => `${smoothPath(pts)} L${pts[pts.length - 1][0]} 200 L${pts[0][0]} 200 Z`;
+    $('chart-series').innerHTML = `
+      <defs>
+        <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171" stop-opacity="0.28"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gGrn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity="0.42"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient>
+        <filter id="glowG" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="${smoothPath(vph)}" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.78"/>
+      <path d="${area(pre)}" fill="url(#gRed)"/>
+      <path d="${area(post)}" fill="url(#gGrn)"/>
+      <path d="${smoothPath(pre)}" fill="none" stroke="#f87171" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="${smoothPath(post)}" fill="none" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" filter="url(#glowG)"/>
+      <circle cx="${X(6)}" cy="${Yc(9.4)}" r="4.5" fill="#34d399" filter="url(#glowG)"/>`;
+    $('axis-x').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(h => `<span style="left:${X(h)}px">${h}h</span>`).join('');
+    $('swap-marker').style.left = `${10 + X(SWAP_H)}px`;
+  })();
+
+  // ---------- DOM refs ----------
+  const glowEl = $('horizon-glow'), bgDeep = $('bg-deep'), cursorEl = $('cursor');
+  const sIntro = $('scene-intro'), sCascade = $('scene-cascade'), sWork = $('scene-workspace'), sPrompt = $('scene-prompt');
+  const sWorking = $('scene-working'), sStudio = $('scene-studio'), sLock = $('scene-lock'), sMetric = $('scene-metric'), sOutro = $('scene-outro');
+  const SCENES = [sIntro, sCascade, sWork, sPrompt, sWorking, sStudio, sLock, sMetric, sOutro];
+  const cards = [...document.querySelectorAll('.alert-card')];
+  const plusBtns = cards.map(c => c.querySelector('.plus-btn'));
+  const stack = $('cascade-stack');
+  const wsCam = $('workspace-camera'), sideHL = $('side-hl'), navs = [0, 1, 2, 3].map(i => $(`nav-${i}`));
+  const pCam = $('prompt-camera'), pCmd = $('prompt-cmd'), pBody = $('prompt-body'), pPh = $('prompt-ph'), pPill = $('prompt-pill'), pCaret = $('prompt-caret'), sendBtn = $('send-btn');
+  const pText = $('prompt-text');
+  const workingText = $('working-text'), thread = $('thread-wrap'), genFill = $('gen-fill');
+  const statPills = [0, 1, 2].map(i => $(`sp-${i}`));
+  const genA = [...document.querySelectorAll('.genlabel-a')], genB = [...document.querySelectorAll('.genlabel-b')];
+  const stCam = $('studio-camera'), stPanel = $('studio-panel'), chartCard = $('chart-card');
+  const seriesClip = $('series-clip'), wipeGlow = $('wipe-glow'), swapMarker = $('swap-marker'), swapTag = $('swap-tag');
+  const kpiCtr = $('kpi-ctr'), kpiCtrD = $('kpi-ctr-d'), kpiVph = $('kpi-vph'), kpiVphD = $('kpi-vph-d');
+  const thumbA = $('thumb-a-card'), thumbB = $('thumb-b-card'), liveTag = $('live-tag'), thumbBCtr = $('thumb-b-ctr');
+  const claudePanel = $('claude-panel'), cpConfirm = $('cp-confirm');
+  const lockBtn = $('lock-btn'), lockPixel = $('lock-pixel');
+  const metricVal = $('metric-val'), metricEcho = $('metric-echo'), metricSub = $('metric-sub');
+  const barA = $('bar-a'), barB = $('bar-b'), barALbl = $('bar-a-lbl'), barBLbl = $('bar-b-lbl');
+  const collage = $('collage-layer'), savedWord = $('saved-word'), outroWrap = $('outro-wrap');
+  const bgCards = [...collage.querySelectorAll('.bg-card')];
+
+  const CMD = '/yt-launch-pulse-check ';
+  const BODY = 'diagnose & swap to Arm B';
+  const TOTAL = CMD.length + BODY.length;
+  // Cascade click grid (≈0.46s beat)
+  const CLICK = [4.96, 5.42, 5.88, 6.34, 6.80];
+
+  function render(t, tq) {
+    t = clamp(t, 0, DURATION);
+    tq = tq === undefined ? t : clamp(tq, 0, DURATION);
+    let cur = { v: false, x: 640, y: 360, s: 1 };
+
+    // Deepest canvas brackets the opener and the outro (V2 #04070e); demo beats sit on #070b16.
+    bgDeep.style.opacity = Math.max(1 - seg(t, 1.3, 2.4), seg(t, 26.3, 26.9)).toFixed(3);
+
+    // Cobalt horizon glow — cascade/workspace (strong), thread + lock (soft)
+    let g = 0;
+    if (t >= 4.2 && t < 9.8) g = eOut3(seg(t, 4.2, 5.0)) * (1 - seg(t, 9.3, 9.75)) * 0.95;
+    else if (t >= 13.0 && t < 16.1) g = seg(t, 13.6, 14.3) * (1 - seg(t, 15.7, 16.05)) * 0.6;
+    else if (t >= 20.4 && t < 22.7) g = seg(t, 20.4, 20.9) * (1 - seg(t, 22.3, 22.65)) * 0.55;
+    glowEl.style.opacity = g.toFixed(3);
+    glowEl.style.transform = `translateY(${lerp(60, 0, g).toFixed(1)}px)`;
+
+    // ===================== B1–B2: 0.0 – 4.45 =====================
+    if (t < 4.45) {
+      sIntro.style.opacity = (1 - seg(t, 4.15, 4.45)).toFixed(3);
+      const iw1 = $('intro-w1'), iw2 = $('intro-w2'), iw3 = $('intro-w3'), echo = $('intro-echo');
+      const o1 = seg(t, 1.28, 1.55);
+      iw1.style.opacity = (1 - o1).toFixed(3);
+      iw1.style.transform = `translate(-50%, -50%) scale(${lerp(0.955, 1.035, seg(t, 0, 1.5)).toFixed(4)})`;
+      setBlur(iw1, (1 - eOut3(seg(t, 0, 0.7))) * 11 + o1 * 12);
+      sweep(w1, seg(t, 0.1, 0.95));
+      echo.style.opacity = ((1 - o1) * eOut3(seg(t, 0, 0.5))).toFixed(3);
+      echo.style.transform = `translate(-50%, -50%) scale(${lerp(2.6, 2.95, seg(t, 0, 1.5)).toFixed(3)})`;
+
+      const i2 = eOut3(seg(t, 1.5, 1.88)), o2 = seg(t, 2.86, 3.12);
+      iw2.style.opacity = (i2 * (1 - o2)).toFixed(3);
+      iw2.style.transform = `translate(-50%, -50%) scale(${lerp(0.93, 1.0, i2).toFixed(4)})`;
+      setBlur(iw2, (1 - i2) * 12 + o2 * 12);
+      sweep(w2, seg(t, 1.55, 2.4));
+
+      const i3 = eOut3(seg(t, 3.0, 3.42));
+      iw3.style.opacity = i3.toFixed(3);
+      iw3.style.transform = `translate(-50%, -50%) scale(${lerp(0.9, 1.0, i3) * lerp(1, 1.02, seg(t, 3.4, 4.4))})`;
+      setBlur(iw3, (1 - i3) * 14);
+      sweep(w3, seg(t, 3.05, 3.75));
+
+      const oin = eOut3(seg(t, 1.45, 2.0));
+      const conv = eIO4(seg(t, 2.9, 3.52));
+      const rot = (t - 1.45) * 0.55;
+      tiles.forEach((tl, i) => {
+        const a = tl.base + rot;
+        const ox = Math.cos(a) * 400, oy = Math.sin(a) * 218;
+        const depth = (Math.sin(a) + 1) / 2; // 0 top (near/sharp) → 1 bottom (far/soft)
+        const x = lerp(ox, tl.cx, conv), y = lerp(oy, tl.cy, conv);
+        const blur = lerp(depth * 7, tl.far ? 1.6 : 0, conv);
+        const sc = lerp(lerp(1.06, 0.8, depth), tl.far ? 0.9 : 1.0, conv);
+        const op = oin * lerp(lerp(1.0, 0.5, depth), tl.far ? 0.7 : 1.0, conv) * (1 - seg(t, 4.1, 4.4));
+        tl.el.style.opacity = op.toFixed(3);
+        setBlur(tl.el, blur);
+        tl.el.style.zIndex = String(Math.round((1 - depth) * 10));
+        tl.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+        // blossom status dots light as each signal lands in the radar (state change)
+        tl.lit.style.opacity = (tq >= 3.4 + i * 0.033) ? '1' : '0';
+      });
+    } else sIntro.style.opacity = '0';
+
+    // ===================== B3: CASCADE 4.2 – 7.55 =====================
+    if (t >= 4.2 && t < 7.55) {
+      const cin = eOut3(seg(t, 4.22, 4.6)), cout = seg(t, 7.25, 7.55);
+      sCascade.style.opacity = (cin * (1 - cout)).toFixed(3);
+      const sp = eIO3(seg(t, 4.6, 7.2));
+      const zoomOut = lerp(1.0, 0.9, eIO3(seg(t, 7.0, 7.55)));
+      stack.style.transform = `rotateX(${lerp(17, 11, sp).toFixed(2)}deg) rotateY(${lerp(-15, -8, sp).toFixed(2)}deg) rotateZ(${lerp(3.2, 1.2, sp).toFixed(2)}deg) translate3d(0, ${lerp(150, -158, sp).toFixed(1)}px, 0) scale(${zoomOut.toFixed(4)})`;
+      cards.forEach((c, i) => {
+        const e = eOut3(seg(t, 4.3 + i * 0.42, 4.74 + i * 0.42));
+        c.style.opacity = e.toFixed(3);
+        c.style.transform = `translate3d(0, ${lerp(46, 0, e).toFixed(1)}px, 0)`;
+        setBlur(c, (1 - e) * 9);
+        c.classList.toggle('hover', tq >= CLICK[i] - 0.3 && tq < CLICK[i] + 0.2);
+        c.classList.toggle('clicked', tq >= CLICK[i]);
+      });
+      if (t >= 4.5 && t < 7.15) {
+        cur.v = true;
+        let p;
+        if (t < CLICK[0]) {
+          const b = stageCenter(plusBtns[0]);
+          const m = eOut3(seg(t, 4.5, CLICK[0] - 0.04));
+          p = { x: lerp(820, b.x, m), y: lerp(600, b.y, m) };
+        } else {
+          let i = 0; while (i < 4 && t >= CLICK[i + 1]) i++;
+          const a = stageCenter(plusBtns[i]);
+          if (i < 4) {
+            const b = stageCenter(plusBtns[i + 1]);
+            const m = eIO3(seg(t, CLICK[i] + 0.12, CLICK[i + 1] - 0.05));
+            p = { x: lerp(a.x, b.x, m), y: lerp(a.y, b.y, m) };
+          } else p = a;
+        }
+        cur.x = p.x - 6; cur.y = p.y - 4;
+        cur.s = CLICK.some(c => t >= c && t < c + 0.1) ? 0.86 : 1.0;
+      }
+    } else sCascade.style.opacity = '0';
+
+    // ===================== B4: WORKSPACE 7.4 – 9.75 =====================
+    if (t >= 7.38 && t < 9.75) {
+      const win = eOut3(seg(t, 7.4, 7.72)), wout = seg(t, 9.5, 9.75);
+      sWork.style.opacity = (win * (1 - wout)).toFixed(3);
+      const tgt = localCenter(navs[3], wsCam);
+      const TX = 640 - tgt.x + 70, TY = 360 - tgt.y; // keep the label's left glyphs in frame
+      if (t < 8.12) wsCam.style.transform = opticalZoom(1.2, 0.96, 0, 0, 0, 0, eOut3(seg(t, 7.4, 8.12)));
+      else wsCam.style.transform = opticalZoom(0.96, 3.0, 0, 0, TX, TY, eIO3(seg(t, 8.12, 9.5)));
+      const sel = eIO3(seg(t, 8.18, 8.95)) * 3;
+      sideHL.style.transform = `translateY(${(sel * 34).toFixed(2)}px)`;
+      const lit = Math.round(eIO3(seg(tq, 8.18, 8.95)) * 3);
+      navs.forEach((n, i) => n.classList.toggle('lit', i === lit));
+    } else sWork.style.opacity = '0';
+
+    // ===================== B5: PROMPT 9.55 – 13.05 =====================
+    if (t >= 9.55 && t < 13.05) {
+      const pin = eOut3(seg(t, 9.58, 9.85)), pout = seg(t, 12.8, 13.05);
+      sPrompt.style.opacity = (pin * (1 - pout)).toFixed(3);
+      // discrete typing on t_frame (ghost-free under shutter blur)
+      const typed = Math.floor(seg(tq, 9.85, 11.55) * TOTAL);
+      const sent = tq >= 12.58;
+      pCmd.textContent = sent ? '' : CMD.slice(0, Math.min(typed, CMD.length));
+      pBody.textContent = sent ? '' : BODY.slice(0, Math.max(0, typed - CMD.length));
+      pPh.style.display = sent ? 'inline' : 'none';
+      // caret-hugging: pill stays OUT of layout (display:none) until typing finishes
+      if (!sent && tq >= 11.6) {
+        const pp = eOut3(seg(t, 11.6, 11.86));
+        pPill.style.display = 'inline-flex';
+        pPill.style.opacity = pp.toFixed(3);
+        pPill.style.transform = `scale(${lerp(0.88, 1, pp).toFixed(3)})`;
+      } else pPill.style.display = 'none';
+      pCaret.style.display = (sent || tq >= 12.5) ? 'none' : 'inline-block';
+      pCaret.style.opacity = (tq < 11.6 || Math.floor((tq - 11.6) * 2.6) % 2 === 0) ? '1' : '0';
+
+      const box = pText;
+      const txtStart = localCenter(box, pCam); // centre of the text row
+      const startX = txtStart.x - box.offsetWidth / 2 + 175;
+      const send = localCenter(sendBtn, pCam);
+      let tf;
+      if (t < 11.9) tf = opticalZoom(3.2, 1.0, 640 - startX, 360 - txtStart.y, 0, 0, eOut3(seg(t, 9.6, 11.0)));
+      else if (t < 12.6) tf = opticalZoom(1.0, 3.0, 0, 0, 640 - send.x, 360 - send.y, eIO3(seg(t, 11.9, 12.4)));
+      else tf = opticalZoom(3.0, 2.9, 640 - send.x, 360 - send.y, 640 - send.x, 360 - send.y, eOut3(seg(t, 12.6, 12.85)));
+      pCam.style.transform = tf;
+
+      // send beat: cursor clicks, circle flashes blossom for 3 frames
+      const flash = tq >= 12.5 && tq < 12.6;
+      sendBtn.style.background = flash ? '#f0a8c2' : '#2a3a5e';
+      sendBtn.style.color = flash ? '#152848' : '#e9edf6';
+      sendBtn.style.boxShadow = flash ? '0 0 22px rgba(240,168,194,0.32)' : 'none';
+      if (t >= 12.05 && t < 12.8) {
+        cur.v = true;
+        const m = eOut3(seg(t, 12.05, 12.42));
+        cur.x = lerp(860, 640, m) - 6; cur.y = lerp(560, 360, m) - 4;
+        const pressed = t >= 12.5 && t < 12.62;
+        cur.s = pressed ? 0.84 : 1.1;
+        sendBtn.style.transform = pressed ? 'scale(0.88)' : 'scale(1)';
+      } else sendBtn.style.transform = 'scale(1)';
+    } else sPrompt.style.opacity = '0';
+
+    // ===================== B6: WORKING → THREAD 12.95 – 16.15 =====================
+    if (t >= 12.95 && t < 16.15) {
+      const win = eOut3(seg(t, 13.0, 13.25)), wout = seg(t, 15.85, 16.12);
+      sWorking.style.opacity = (win * (1 - wout)).toFixed(3);
+      const so = eIO3(seg(t, 13.85, 14.2));
+      workingText.style.opacity = (1 - so).toFixed(3);
+      setBlur(workingText, so * 10);
+      workingText.style.backgroundPosition = `${lerp(110, -10, seg(t, 13.0, 14.2)).toFixed(1)}% 0`;
+      workingText.style.transform = `translate(-50%, -50%) scale(${lerp(0.97, 1.03, seg(t, 13.0, 14.2)).toFixed(4)})`;
+      const ti = eOut3(seg(t, 14.0, 14.4));
+      thread.style.opacity = ti.toFixed(3);
+      setBlur(thread, (1 - ti) * 9);
+      thread.style.transform = `translate(-50%, -50%) translateY(${lerp(26, 0, ti).toFixed(1)}px) scale(${lerp(1.0, 1.03, seg(t, 14.0, 16.1)).toFixed(4)})`;
+      statPills.forEach((p, i) => {
+        const e = eOut3(seg(t, 14.35 + i * 0.12, 14.7 + i * 0.12));
+        p.style.opacity = e.toFixed(3);
+        p.style.transform = `translateY(${lerp(10, 0, e).toFixed(1)}px)`;
+      });
+      genFill.style.width = `${(eIO3(seg(t, 14.7, 15.55)) * 100).toFixed(2)}%`;
+      const done = tq >= 15.6;
+      genA.forEach(e => { e.style.opacity = done ? '0' : '1'; });
+      genB.forEach(e => { e.style.opacity = done ? '1' : '0'; });
+    } else sWorking.style.opacity = '0';
+
+    // ===================== B7: STUDIO 16.0 – 20.5 =====================
+    if (t >= 15.98 && t < 20.5) {
+      const sin = eOut3(seg(t, 16.0, 16.3)), sout = seg(t, 20.2, 20.48);
+      sStudio.style.opacity = (sin * (1 - sout)).toFixed(3);
+      const ch = localCenter(chartCard, stCam);
+      const CX = 640 - ch.x - 40, CY = 360 - ch.y + 20;
+      if (t < 18.7) stCam.style.transform = opticalZoom(1.5, 1.44, CX + 30, CY, CX, CY, eOut3(seg(t, 16.0, 18.7)));
+      else stCam.style.transform = opticalZoom(1.44, 1.0, CX, CY, 0, 0, eIO4(seg(t, 18.7, 19.4))) + ` scale(${lerp(1, 1.015, seg(t, 19.4, 20.5)).toFixed(4)})`;
+      const rake = 1 - eIO3(seg(t, 18.7, 19.4)) * 0.35;
+      stPanel.style.transform = `rotateY(${(9 * rake).toFixed(2)}deg) rotateX(${(7 * rake).toFixed(2)}deg)`;
+
+      // sunrise-wipe (data populates on the beat)
+      const wp = sineIO(seg(t, 16.35, 18.4));
+      const hour = 6 * wp, hourQ = 6 * sineIO(seg(tq, 16.35, 18.4));
+      const wx = X(hour) + 6;
+      seriesClip.style.clipPath = `inset(0 ${Math.max(0, 520 - wx).toFixed(2)}px 0 0)`;
+      wipeGlow.style.left = `${(10 + wx).toFixed(1)}px`;
+      wipeGlow.style.opacity = (seg(t, 16.35, 16.6) * (1 - seg(t, 18.25, 18.5))).toFixed(3);
+      const sw = hour >= SWAP_H;
+      const swq = hourQ >= SWAP_H;
+      swapMarker.style.opacity = eOut3(seg(hour, SWAP_H - 0.05, SWAP_H + 0.35)).toFixed(3);
+      swapTag.style.transform = `translateY(${lerp(-6, 0, eOut3(seg(hour, SWAP_H, SWAP_H + 0.4))).toFixed(1)}px)`;
+      // KPIs track the wipe edge (discrete text on t_frame)
+      const ctr = hourQ <= SWAP_H ? interp(CTR_PRE, hourQ) : interp(CTR_POST, hourQ);
+      kpiCtr.textContent = `${ctr.toFixed(1)}%`;
+      kpiCtr.style.color = swq && ctr > 3.15 ? '#34d399' : '#f87171';
+      kpiCtrD.textContent = swq ? `Arm B · +${Math.max(0, (ctr / 3.1 - 1) * 100).toFixed(0)}%` : '−2.4% vs median';
+      kpiCtrD.style.color = swq ? '#34d399' : '#f87171';
+      const vph = interp(VPH, hourQ);
+      kpiVph.textContent = `${Math.round(vph)}`;
+      kpiVphD.textContent = swq && vph > 230 ? 'inflecting ↑' : 'velocity';
+      kpiVphD.style.color = swq && vph > 230 ? '#38bdf8' : '#8995b0';
+      thumbA.style.opacity = sw ? lerp(1, 0.45, eOut3(seg(hour, SWAP_H, SWAP_H + 0.5))).toFixed(3) : '1';
+      thumbB.style.borderColor = swq ? '#36486f' : '#1c2740';
+      liveTag.style.opacity = swq ? '1' : '0';
+      thumbBCtr.textContent = swq ? `${ctr.toFixed(1)}%` : '—';
+
+      claudePanel.style.opacity = eOut3(seg(t, 18.75, 19.2)).toFixed(3);
+      const ci = eOut3(seg(t, 19.3, 19.62));
+      cpConfirm.style.opacity = ci.toFixed(3);
+      cpConfirm.style.transform = `translateY(${lerp(12, 0, ci).toFixed(1)}px)`;
+      setBlur(cpConfirm, (1 - ci) * 6);
+    } else sStudio.style.opacity = '0';
+
+    // ===================== B8: LOCK WINNER 20.35 – 22.7 =====================
+    if (t >= 20.35 && t < 22.7) {
+      const li = eOut3(seg(t, 20.4, 20.72)), lo = seg(t, 22.5, 22.68);
+      sLock.style.opacity = (li * (1 - lo)).toFixed(3);
+      sLock.style.transform = `scale(${lerp(1.0, 1.04, eIO3(seg(t, 20.4, 21.85))).toFixed(4)})`;
+      const CLK = 21.25;
+      const clicked = tq >= CLK;
+      const ign = eOut3(seg(t, CLK, CLK + 0.3));
+      const col = eIO4(seg(t, 21.85, 22.3));
+      const press = t >= CLK - 0.02 && t < CLK + 0.12;
+      if (t >= 20.6 && t < 21.8) {
+        cur.v = true;
+        const m = eOut3(seg(t, 20.6, 21.15));
+        cur.x = lerp(860, 690, m) - 6; cur.y = lerp(540, 372, m) - 4;
+        cur.s = press ? 0.84 : 1.05;
+      }
+      lockBtn.style.width = `${lerp(300, 14, col).toFixed(1)}px`;
+      lockBtn.style.height = `${lerp(80, 14, col).toFixed(1)}px`;
+      lockBtn.style.borderRadius = `${lerp(40, 3, col).toFixed(1)}px`;
+      lockBtn.style.transform = `translate(-50%, -50%) scale(${(lerp(0.94, 1, li) * (press ? 0.94 : 1)).toFixed(4)})`;
+      lockBtn.style.opacity = (1 - seg(t, 22.22, 22.32)).toFixed(3);
+      [...lockBtn.children].forEach(c => { c.style.opacity = (1 - seg(t, 21.85, 22.0)).toFixed(3); });
+      setBlur(lockBtn, (1 - li) * 8);
+      if (clicked) {
+        // ignition: blossom fill + cobalt text (V2 accent slot: fill state change) + blossom edge glow
+        lockBtn.style.background = `linear-gradient(180deg, rgba(244,184,206,${lerp(0.25, 1, ign).toFixed(3)}) 0%, rgba(240,168,194,${lerp(0.25, 1, ign).toFixed(3)}) 100%)`;
+        lockBtn.style.borderColor = `rgba(240,168,194,${lerp(0.4, 1, ign).toFixed(3)})`;
+        lockBtn.style.boxShadow = `0 0 ${lerp(14, 46, ign).toFixed(1)}px rgba(240,168,194,${lerp(0.15, 0.35, ign).toFixed(3)}), 0 24px 60px rgba(0,0,0,0.6)`;
+        lockBtn.style.color = '#152848';
+      } else {
+        lockBtn.style.background = 'linear-gradient(180deg, #16213a 0%, #0f1626 100%)';
+        lockBtn.style.borderColor = '#36486f';
+        lockBtn.style.boxShadow = 'inset 0 1px 0 rgba(210,226,255,0.18), 0 24px 60px rgba(0,0,0,0.6)';
+        lockBtn.style.color = '#e9edf6';
+      }
+      lockPixel.style.opacity = seg(t, 22.22, 22.32).toFixed(3);
+    } else sLock.style.opacity = '0';
+
+    // ===================== B9: METRIC 22.6 – 26.6 =====================
+    if (t >= 22.58 && t < 26.6) {
+      const mi = eOut3(seg(t, 22.6, 22.95)), mo = eIO3(seg(t, 26.3, 26.58));
+      sMetric.style.opacity = (mi * (1 - mo)).toFixed(3);
+      sMetric.style.transform = `scale(${(lerp(0.965, 1.0, mi) * lerp(1, 1.02, seg(t, 22.95, 26.6))).toFixed(4)})`;
+      const R = 3.1 / 9.4;
+      // both bars stay at scaleY(0) through the fade-in, then rise visibly
+      const ga = eIO3(seg(t, 22.98, 23.7));
+      barA.style.transform = `scaleY(${ga.toFixed(4)})`;
+      barALbl.style.opacity = eOut3(seg(t, 23.0, 23.3)).toFixed(3);
+      barALbl.style.transform = `translateY(${(-(98.9 * ga) - 4).toFixed(2)}px)`;
+      const CNT0 = 23.45, CNT1 = 25.3; // 1.85s eased sweep, then ≥1.0s readable hold
+      const preB = t < CNT0 ? eIO3(seg(t, 23.12, CNT0)) * R : 0;
+      const vT = lerp(3.1, 9.4, eIO3(seg(t, CNT0, CNT1)));
+      const sb = t < CNT0 ? preB : vT / 9.4;
+      barB.style.transform = `scaleY(${sb.toFixed(4)})`;
+      barBLbl.style.opacity = eOut3(seg(t, 23.15, 23.45)).toFixed(3);
+      barBLbl.style.transform = `translateY(${(-(300 * sb) - 4).toFixed(2)}px)`;
+      const vQ = lerp(3.1, 9.4, eIO3(seg(tq, CNT0, CNT1)));
+      const txt = `${vQ.toFixed(1)}%`;
+      metricVal.textContent = txt; metricEcho.textContent = txt; barBLbl.textContent = txt;
+      metricVal.style.color = tq >= CNT0 + 0.2 ? '#e9edf6' : '#c8d1e3';
+      const si = eOut3(seg(t, 25.1, 25.55));
+      metricSub.style.opacity = si.toFixed(3);
+      metricSub.style.transform = `translateY(${lerp(12, 0, si).toFixed(1)}px)`;
+      setBlur(metricSub, (1 - si) * 6);
+    } else sMetric.style.opacity = '0';
+
+    // ===================== B10: OUTRO 26.35 – 30.0 =====================
+    if (t >= 26.35) {
+      sOutro.style.opacity = eOut3(seg(t, 26.4, 26.7)).toFixed(3);
+      // dimmed drifting telemetry cards
+      bgCards.forEach((c, i) => {
+        const dx = (i % 2 === 0 ? -1 : 1) * 14 * seg(t, 26.4, 28.2);
+        const dy = (i < 2 ? -1 : 1) * 8 * seg(t, 26.4, 28.2);
+        c.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+        c.style.opacity = '0.46';
+        setBlur(c, 2.2);
+      });
+      const co = eIO3(seg(t, 27.6, 28.05));
+      collage.style.opacity = (1 - co).toFixed(3);
+      // phrase 1 lands centered, then glides left as phrase 2 focuses in letter by letter
+      const head = savedSpans.slice(0, SAVED_SPLIT), tail = savedSpans.slice(SAVED_SPLIT);
+      sweep(head, seg(t, 26.45, 26.9), [198, 204, 217]);
+      sweep(tail, seg(t, 26.95, 27.35), [233, 237, 246]);
+      let tailW = 0; tail.forEach(s => { tailW += s.offsetWidth; });
+      const slide = eIO3(seg(t, 26.9, 27.3));
+      const swOut = eIO3(seg(t, 27.6, 28.05));
+      savedWord.style.opacity = (1 - swOut).toFixed(3);
+      savedWord.style.transform = `translate(calc(-50% + ${((1 - slide) * tailW / 2).toFixed(2)}px), -50%)`;
+      setBlur(savedWord, (1 - eOut3(seg(t, 26.4, 26.8))) * 10 + swOut * 12);
+      tail.forEach((s, i) => {
+        const p = eOut3(seg(t, 26.95 + i * 0.045, 27.25 + i * 0.045));
+        s.style.opacity = p.toFixed(3);
+        s.style.filter = p < 0.98 ? `blur(${((1 - p) * 8).toFixed(2)}px)` : 'none';
+      });
+      // rack-focus dissolve into the emblem lockup → dead-still hold to 30.0 (no fade-out, no scale)
+      const oi = eOut3(seg(t, 27.8, 28.7));
+      outroWrap.style.opacity = oi.toFixed(3);
+      setBlur(outroWrap, (1 - oi) * 12);
+    } else sOutro.style.opacity = '0';
+
+    // Rack-focus dissolves: scenes defocus through their fades (outro handled internally)
+    SCENES.forEach(sc => {
+      if (sc === sOutro) { sc.style.filter = 'none'; return; }
+      const op = parseFloat(sc.style.opacity || '0');
+      setBlur(sc, op > 0.01 && op < 0.995 ? (1 - op) * 10 : 0);
+    });
+
+    cursorEl.style.opacity = cur.v ? '1' : '0';
+    cursorEl.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0) scale(${cur.s})`;
+  }
+
+  window.__seek = (t, tq) => render(t, tq);
+  window.__DURATION = DURATION;
+  render(0);
+
+  if (!RENDER_MODE) {
+    let playing = true, cur = 0, last = performance.now();
+    const bp = $('btn-play'), br = $('btn-replay'), sc = $('scrubber'), tl = $('time-lbl');
+    bp.onclick = () => { playing = !playing; bp.textContent = playing ? 'Pause' : 'Play'; last = performance.now(); };
+    br.onclick = () => { cur = 0; playing = true; bp.textContent = 'Pause'; last = performance.now(); };
+    sc.oninput = () => { cur = parseFloat(sc.value); playing = false; bp.textContent = 'Play'; render(cur); tl.textContent = `${cur.toFixed(2).padStart(5, '0')} / 30.0s`; };
+    const loop = now => {
+      if (playing) {
+        cur += (now - last) / 1000; last = now;
+        if (cur > DURATION) cur = 0;
+        render(cur); sc.value = cur.toFixed(2);
+        tl.textContent = `${cur.toFixed(2).padStart(5, '0')} / 30.0s`;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
