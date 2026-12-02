@@ -25,8 +25,9 @@ const ansi = {
 };
 
 function readAttr(raw, name) {
-  const m = raw.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i"));
-  return m ? m[1] : null;
+  // (?<![\w-]) so "id" does not match the tail of "data-composition-id".
+  const m = raw.match(new RegExp(`(?<![\\w-])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
+  return m ? (m[1] ?? m[2]) : null;
 }
 
 function findRootDiv(html) {
@@ -36,29 +37,66 @@ function findRootDiv(html) {
   return { raw: `<div${m[1]}>`, attrs: m[1] };
 }
 
-function scanAllTags(html, tagName) {
-  const out = [];
-  const re = new RegExp(`<${tagName}\\b[^>]*>`, "gi");
-  let m;
-  while ((m = re.exec(html)) !== null) out.push({ raw: m[0], index: m.index });
-  return out;
-}
+const TWEEN_CALL = String.raw`\s*\.\s*(?:to|from|fromTo|set|add|call)\s*\(`;
 
 function hasTimelineContent(scriptBody) {
-  return /\b(?:mainTl|tl|masterTL|timeline)\s*\.\s*(?:to|from|fromTo|set|add|call)\s*\(/.test(
-    scriptBody
-  );
+  // Conventional names, plus any identifier assigned from gsap.timeline(...).
+  const names = new Set(["mainTl", "tl", "masterTL", "timeline"]);
+  for (const m of scriptBody.matchAll(/([A-Za-z_$][\w$]*)\s*=\s*gsap\s*\.\s*timeline\s*\(/g)) {
+    names.add(m[1]);
+  }
+  const escaped = [...names].map((n) => n.replace(/\$/g, "\\$"));
+  if (new RegExp(`(?<![\\w$.])(?:${escaped.join("|")})${TWEEN_CALL}`).test(scriptBody)) return true;
+  // Chained straight off the constructor: gsap.timeline({ paused: true }).to(...)
+  return new RegExp(`gsap\\s*\\.\\s*timeline\\s*\\([^;]*?\\)${TWEEN_CALL}`).test(scriptBody);
 }
 
+// Registration forms the HyperFrames CLI lint accepts: bracket or dot key, plain or
+// compound (??= ||= &&=) assignment, and a top-level object literal. `===` is not one.
 function timelineKeyMatchesRoot(scriptBody, compositionId) {
-  const re = new RegExp(
-    `window\\.__timelines\\s*\\[\\s*["']([^"']+)["']\\s*\\]\\s*=`,
+  const keys = [];
+  let computed = false;
+  const assign = String.raw`\s*(?:\?\?|\|\||&&)?=(?!=)`;
+  const keyed = new RegExp(
+    String.raw`window\s*\.\s*__timelines\s*(?:\[\s*(?:"([^"]+)"|'([^']+)'|\x60([^\x60$]+)\x60)\s*\]|\.\s*([A-Za-z_$][\w$]*))` + assign,
     "g"
   );
-  const keys = [];
-  let m;
-  while ((m = re.exec(scriptBody)) !== null) keys.push(m[1]);
-  return { keys, match: keys.includes(compositionId) };
+  for (const m of scriptBody.matchAll(keyed)) keys.push(m[1] ?? m[2] ?? m[3] ?? m[4]);
+  if (new RegExp(String.raw`window\s*\.\s*__timelines\s*\[\s*[A-Za-z_$][^\]]*\]` + assign).test(scriptBody)) {
+    computed = true; // e.g. window.__timelines[ID] = tl — key not checkable statically
+  }
+  for (const m of scriptBody.matchAll(/window\s*\.\s*__timelines\s*=\s*\{/g)) {
+    const bodyStart = m.index + m[0].length;
+    let depth = 1;
+    let i = bodyStart;
+    for (; i < scriptBody.length && depth > 0; i++) {
+      if (scriptBody[i] === "{") depth++;
+      else if (scriptBody[i] === "}") depth--;
+    }
+    let top = "";
+    let d = 0;
+    for (const ch of scriptBody.slice(bodyStart, i - 1)) {
+      if (ch === "{") d++;
+      else if (ch === "}") d = Math.max(0, d - 1);
+      else if (d === 0) top += ch;
+    }
+    for (const e of top.matchAll(/(?:^|,)\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][\w$]*))\s*:/g)) {
+      keys.push(e[1] ?? e[2] ?? e[3]);
+    }
+  }
+  return { keys, computed, match: keys.includes(compositionId) };
+}
+
+// Local classic/module <script src="..."> files (not URLs) — the CLI lint reads these too.
+function readLocalScripts(html, baseDir) {
+  const parts = [];
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const src = readAttr(m[1], "src");
+    if (!src || /^(?:[a-z]+:)?\/\//i.test(src) || /^data:/i.test(src)) continue;
+    const abs = join(baseDir, src.replace(/[?#].*$/, "").replace(/^\.\//, ""));
+    if (existsSync(abs) && statSync(abs).isFile()) parts.push(readFileSync(abs, "utf8"));
+  }
+  return parts.join("\n");
 }
 
 function scanSubCompSrcs(html) {
@@ -99,7 +137,7 @@ function extractInlineScript(html) {
   const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;
   while ((m = re.exec(html)) !== null) {
-    if (!/\bsrc\s*=/.test(m[1])) parts.push(m[2]);
+    if (readAttr(m[1], "src") === null) parts.push(m[2]);
   }
   return parts.join("\n");
 }
@@ -169,41 +207,31 @@ if (!rootWidth || !rootHeight) {
   ok("root_dimensions", `${rootWidth}x${rootHeight}`);
 }
 
-// Per the CLI's root_composition_missing_data_start warning, the runtime wants
-// data-start="0". But with an inline <video data-start=...>, the video_nested_in_timed_element
-// rule fires if the root also has data-start. Surface the tradeoff — don't fail either way.
-const inlineVideos = scanAllTags(html, "video");
-const videoWithDataStart = inlineVideos.find((v) => readAttr(v.raw, "data-start") !== null);
-
+// The render contract (CLAUDE.md rule 1) wants data-start="0" on the root. The CLI's
+// video_nested_in_timed_element lint skips elements carrying data-composition-id, so a
+// root data-start does not conflict with an inline <video data-start=...> (verified
+// against hyperframes 0.7.42 through 0.10.6). Nested videos inside other timed wrappers
+// are left to `npx hyperframes lint`, which reports them as errors.
 if (!rootStart) {
-  if (videoWithDataStart) {
-    warn(
-      "root_data_start_omitted_intentionally",
-      `root lacks data-start="0" — this is the correct choice when an inline <video data-start=...> exists (avoids video_nested_in_timed_element lint error). Acceptable.`
-    );
-  } else {
-    warn(
-      "root_missing_data_start",
-      `root <div> missing data-start="0" (CLI lint warns on this; add it if there is no inline <video data-start=...>)`
-    );
-    warns++;
-  }
+  warn(
+    "root_missing_data_start",
+    `root <div> missing data-start="0" (render contract rule 1 in CLAUDE.md)`
+  );
+  warns++;
 } else {
-  if (videoWithDataStart) {
-    fail(
-      "root_data_start_conflicts_with_video",
-      `root has data-start="${rootStart}" AND an inline <video ${readAttr(videoWithDataStart.raw, "id") ? `id="${readAttr(videoWithDataStart.raw, "id")}"` : ""} data-start=...>. This triggers video_nested_in_timed_element at render time. Either remove data-start from root, or remove data-start from the <video>.`
-    );
-    hardFail++;
-  } else {
-    ok("root_data_start", `"${rootStart}"`);
-  }
+  ok("root_data_start", `"${rootStart}"`);
 }
 
-// 2) Inline-script timeline registration + duration
-const scriptBody = extractInlineScript(html);
+// 2) Script timeline registration + duration (inline scripts plus local <script src> files)
+const scriptBody = [extractInlineScript(html), readLocalScripts(html, projectDir)].join("\n");
 const reg = timelineKeyMatchesRoot(scriptBody, rootId);
-if (reg.keys.length === 0) {
+if (reg.keys.length === 0 && reg.computed) {
+  warn(
+    "timeline_key_unverified",
+    `window.__timelines[...] is assigned with a computed key, so preflight cannot confirm it equals "${rootId}". Run \`npx hyperframes lint\`.`
+  );
+  warns++;
+} else if (reg.keys.length === 0) {
   fail(
     "no_timeline_registered",
     `no window.__timelines[...] = ... assignment found in <script>. Studio will show 0:00 / 0:00.`
