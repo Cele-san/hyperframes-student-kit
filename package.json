@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.mjs",
     "preflight": "node scripts/preflight.mjs",
-    "preflight:all": "for d in video-projects/*/; do node scripts/preflight.mjs \"$d\" || true; done"
+    "preflight:all": "rc=0; for d in video-projects/*/; do node scripts/preflight.mjs \"$d\" || rc=1; done; exit $rc"
   },
   "keywords": [],
   "author": "",
