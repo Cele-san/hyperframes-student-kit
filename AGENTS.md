@@ -26,7 +26,7 @@ npx hyperframes docs <topic> # reference docs in terminal
 - `compositions/` — sub-compositions referenced via `data-composition-src`
 - `assets/` — media files (video, audio, images)
 - `meta.json` — project metadata (id, name)
-- `transcript.json` — whisper word-level transcript (if generated)
+- `transcript.json` — word-level transcript (if generated) from `node ../../scripts/transcribe.mjs <file>` (OperatorOS Cohere entry point; never `npx hyperframes transcribe <media>`, whose Whisper models are deleted)
 
 ## Linting — Always Run After Changes
 

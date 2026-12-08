@@ -70,7 +70,7 @@ Probe: industry · expertise level · platform they'll watch on · what should t
 **Q9. If face-cam or recorded voiceover:**
 - File path
 - Full-screen or corner? (bottom-right · bottom-left · top-right · top-left)
-- Need transcription? If yes: `npx hyperframes transcribe <file> --model small.en --json`
+- Need transcription? If yes: `node ../../scripts/transcribe.mjs <file>` (OperatorOS Cohere → `transcript.json`)
 
 **Q10. Captions?**
 - Off

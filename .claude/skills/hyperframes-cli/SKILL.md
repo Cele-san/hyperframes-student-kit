@@ -29,7 +29,7 @@ npx hyperframes init my-video --non-interactive       # skip prompts (CI/agents)
 
 Templates: `blank`, `warm-grain`, `play-mode`, `swiss-grid`, `vignelli`, `decision-tree`, `kinetic-type`, `product-promo`, `nyt-graph`.
 
-`init` creates the right file structure, copies media, transcribes audio with Whisper, and installs AI coding skills. Use it instead of creating files by hand.
+`init` creates the right file structure, copies media and installs AI coding skills. Use it instead of creating files by hand. **Andy's fork:** with `--video`/`--audio`, always add `--skip-transcribe`. Otherwise init transcribes with Whisper and downloads a Whisper model, and those models are deleted on this Mac. Transcribe afterwards with `node ../../scripts/transcribe.mjs` (see Transcription).
 
 ## Linting
 
@@ -78,13 +78,17 @@ npx hyperframes render --docker                       # byte-identical
 
 ## Transcription
 
+**Andy's fork (2026-12-08):** do not run `npx hyperframes transcribe <media>`; it uses whisper.cpp, whose models are deleted. Transcribe with the OperatorOS entry point (tuned full Cohere; Parakeet v3 backup) through the workspace script. It writes the HyperFrames `transcript.json` word array:
+
 ```bash
-npx hyperframes transcribe audio.mp3
-npx hyperframes transcribe video.mp4 --model medium.en --language en
-npx hyperframes transcribe subtitles.srt   # import existing
+node ../../scripts/transcribe.mjs video.mp4                    # → transcript.json (+ transcript-asr/)
+node ../../scripts/transcribe.mjs video.mp4 --engine parakeet  # backup engine
+npx hyperframes transcribe transcript.json  # optional: import it so caption HTML is patched
+npx hyperframes transcribe subtitles.srt    # import existing
 npx hyperframes transcribe subtitles.vtt
-npx hyperframes transcribe openai-response.json
 ```
+
+See `hyperframes/references/transcript-guide.md`.
 
 ## Text-to-Speech
 

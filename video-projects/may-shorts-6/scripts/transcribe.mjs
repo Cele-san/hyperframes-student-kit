@@ -1,3 +1,13 @@
+// LEGACY (finished project from the upstream kit, 2026-04-18). Do not rerun:
+// it calls the OpenAI Whisper API, and Andy's transcription now runs through
+// OperatorOS (2026-12-08: "Keep Parakeet version 3 as a backup and use Cohere
+// full for everything"). The canonical OperatorOS JSON has the same shape as
+// this script's output (segments[].words[{word, start, end}], leading-space
+// words), so this one command replaces it:
+//   python3 "${OPERATOROS_ROOT:-/Users/andy/Projects/OperatorOS}/_shared/scripts/transcribe.py" \
+//       assets/may_shorts_6.wav --output_dir assets/
+// (writes assets/may_shorts_6.json plus .srt/.vtt/.txt/.tsv).
+//
 // Transcribe assets/may_shorts_6.wav via OpenAI Whisper API and emit
 // assets/may_shorts_6.json in the same shape as may-shorts-19/may_shorts_19.json
 // so the existing captions engine drops in unchanged.
