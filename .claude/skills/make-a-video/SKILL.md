@@ -47,7 +47,7 @@ Full question bank: `Read: references/interview-questions.md`
 
 1. Script source? (paste · outline → I'll draft · I'll record · TTS from text · no narration)
 2. If TTS: voice preference. Offer choices from `npx hyperframes tts --help`. Also capture pace.
-3. If face-cam: recording path · full-screen or corner placement · need transcription? (`npx hyperframes transcribe <file> --model small.en --json`)
+3. If face-cam: recording path · full-screen or corner placement · need transcription? (`node ../../scripts/transcribe.mjs <file>`, OperatorOS Cohere → `transcript.json`)
 4. Captions? (off · hype · corporate · karaoke-word-by-word · minimal)
 
 **Gate:** script captured (or drafted), audio plan captured, caption plan captured.

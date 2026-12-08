@@ -1,28 +1,43 @@
 # Transcript Guide
 
+> **Andy's fork (2026-12-08).** Transcription runs through OperatorOS's shared
+> entry point, not `npx hyperframes transcribe <media>`. The HyperFrames CLI
+> transcribes with whisper.cpp, and its models are deleted on this Mac. Andy:
+> "Keep Parakeet version 3 as a backup and use Cohere full for everything."
+> Never download a Whisper model, and never use a Whisper API as a fallback.
+
 ## How Transcripts Are Generated
 
-`hyperframes transcribe` handles both transcription and format conversion:
+From the video project folder, `scripts/transcribe.mjs` runs
+`$OPERATOROS_ROOT/_shared/scripts/transcribe.py` (tuned full Cohere Transcribe
+by default; `OPERATOROS_ROOT` defaults to `/Users/andy/Projects/OperatorOS`). It
+then converts the result into the `transcript.json` word array HyperFrames reads:
 
 ```bash
-# Transcribe audio/video (uses whisper.cpp locally, no API key needed)
-npx hyperframes transcribe audio.mp3
+cd video-projects/<project>
+node ../../scripts/transcribe.mjs assets/<file>.mp4                    # Cohere
+node ../../scripts/transcribe.mjs assets/<file>.mp4 --engine parakeet  # Parakeet v3 backup
+node ../../scripts/transcribe.mjs <stem>.json                          # convert an existing OperatorOS JSON
+```
 
-# Use a larger model for better accuracy
-npx hyperframes transcribe audio.mp3 --model medium.en
+- **Writes** `transcript.json`: `[{ "id": "w0", "text": "Hello", "start": 0.0, "end": 0.5 }, ...]`. This is the same normalized word array that `hyperframes transcribe` writes.
+- **Keeps** the entry point's full outputs in `transcript-asr/`: `<stem>.json`, `.srt`, `.vtt`, `.txt` and `.tsv`, with `asr_provenance` naming the engine and model.
+- `--project <dir>` writes both somewhere other than the current folder.
+- **Patching caption HTML:** to have HyperFrames patch an existing caption composition with the words, run `npx hyperframes transcribe transcript.json` in the project folder afterwards. That command only imports the file; it does not transcribe.
+- **Projects scaffolded with media:** `npx hyperframes init --video/--audio` transcribes with Whisper and downloads its model. Always pass `--skip-transcribe`, then run the script above.
 
-# Filter to English only (skips non-English speech)
-npx hyperframes transcribe audio.mp3 --language en
+The canonical OperatorOS JSON (`{segments:[{words:[{start,end,word}]}]}`) is not a format HyperFrames recognizes. Always import the converted `transcript.json`, not `transcript-asr/<stem>.json`.
 
-# Import an existing transcript from another tool
+The `hyperframes transcribe` importer still reads existing transcripts:
+
+```bash
 npx hyperframes transcribe captions.srt
 npx hyperframes transcribe captions.vtt
-npx hyperframes transcribe openai-response.json
 ```
 
 ## Supported Input Formats
 
-The CLI auto-detects and normalizes these formats:
+The CLI importer (`npx hyperframes transcribe <file>`) auto-detects and normalizes these formats. The Whisper rows are legacy: they cover old files only, and nothing new is generated that way.
 
 | Format                | Extension | Source                                                                      | Word-level?       |
 | --------------------- | --------- | --------------------------------------------------------------------------- | ----------------- |
@@ -30,35 +45,21 @@ The CLI auto-detects and normalizes these formats:
 | OpenAI Whisper API    | `.json`   | `openai.audio.transcriptions.create({ timestamp_granularities: ["word"] })` | Yes               |
 | SRT subtitles         | `.srt`    | Video editors, subtitle tools, YouTube                                      | No (phrase-level) |
 | VTT subtitles         | `.vtt`    | Web players, YouTube, transcription services                                | No (phrase-level) |
-| Normalized word array | `.json`   | Pre-processed by any tool                                                   | Yes               |
+| Normalized word array | `.json`   | `scripts/transcribe.mjs` (OperatorOS Cohere), or any tool                   | Yes               |
 
 **Word-level timestamps produce better captions.** SRT/VTT give phrase-level timing, which works but can't do per-word animation effects.
 
-## Whisper Model Guide
+## Engine Notes
 
-The default model (`small.en`) balances accuracy and speed. For better results, use a larger model:
+| Engine                      | How                      | Notes                                                                                   |
+| --------------------------- | ------------------------ | --------------------------------------------------------------------------------------- |
+| Cohere Transcribe (default) | no flag                  | Best word timing; English in practice. Falls back to Parakeet by itself if Cohere fails. |
+| Parakeet v3 (backup)        | `--engine parakeet`      | Looser word timing after pauses.                                                        |
 
-| Model      | Size   | Speed    | Accuracy  | When to use                           |
-| ---------- | ------ | -------- | --------- | ------------------------------------- |
-| `tiny`     | 75 MB  | Fastest  | Low       | Quick previews, testing pipeline      |
-| `base`     | 142 MB | Fast     | Fair      | Short clips, clear audio              |
-| `small`    | 466 MB | Moderate | Good      | **Default** — good for most content   |
-| `medium`   | 1.5 GB | Slow     | Very good | Important content, noisy audio, music |
-| `large-v3` | 3.1 GB | Slowest  | Best      | Production quality                    |
-
-**Only add `.en` suffix when the user explicitly says the audio is English.** `.en` models are slightly more accurate for English but will TRANSLATE non-English audio instead of transcribing it.
-
-**Critical: `.en` models translate non-English audio into English** — they don't transcribe it. If the audio might not be English, always use a model without the `.en` suffix and pass `--language` to specify the source language. If you're unsure of the language, use `small` (not `small.en`) without `--language` — whisper will auto-detect.
-
-```bash
-# Spanish audio
-npx hyperframes transcribe audio.mp3 --model small --language es
-
-# Unknown language — let whisper auto-detect
-npx hyperframes transcribe audio.mp3 --model small
-```
-
-**Music and vocals over instrumentation**: `small.en` will misidentify lyrics — use `medium.en` as the minimum, or import lyrics manually. Even `medium.en` struggles with heavily produced tracks; for music videos, providing known lyrics as an SRT/VTT and importing with `hyperframes transcribe lyrics.srt` will always beat automated transcription.
+- Neither engine gives word confidence or speaker labels.
+- Segments split at sentence ends.
+- For non-English audio, stop and tell Andy. Do not switch to Whisper.
+- **Music and vocals over instrumentation:** automated lyrics are unreliable. Provide the known lyrics as an SRT/VTT and import them with `npx hyperframes transcribe lyrics.srt`.
 
 ## Transcript Quality Check (Mandatory)
 
@@ -68,7 +69,7 @@ After every transcription, **read the transcript and check for quality issues be
 
 | Signal                       | Example                                | Cause                                                                        |
 | ---------------------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| Music note tokens (`♪`, `�`) | `{ "text": "♪" }` or `{ "text": "�" }` | Whisper detected music, not speech                                           |
+| Music note tokens (`♪`, `�`) | `{ "text": "♪" }` or `{ "text": "�" }` | The engine detected music, not speech                                        |
 | Garbled / nonsense words     | "Do a chin", "Get so gay", "huh"       | Model misheard lyrics or background noise                                    |
 | Long gaps with no words      | 20+ seconds of only `♪` tokens         | Instrumental section — expected, but high ratio means speech is being missed |
 | Repeated filler              | Many "huh", "uh", "oh" entries         | Model is hallucinating on music                                              |
@@ -78,14 +79,12 @@ After every transcription, **read the transcript and check for quality issues be
 
 **If more than 20% of entries are `♪`/`�` tokens, or the transcript contains obvious nonsense words, the transcription failed.** Do not proceed with the bad transcript. Instead:
 
-1. **Retry with `medium.en`** if the original used `small.en` or smaller:
+1. **Retry with the backup engine:**
    ```bash
-   npx hyperframes transcribe audio.mp3 --model medium.en
+   node ../../scripts/transcribe.mjs <file> --engine parakeet
    ```
-2. **If `medium.en` also fails** (still >20% music tokens or garbled), tell the user the audio is too noisy for local transcription and suggest:
-   - Providing lyrics manually as an SRT/VTT file
-   - Using an external API (OpenAI or Groq Whisper — see below)
-3. **Always clean the transcript** before building captions — filter out `♪`/`�` tokens and entries where `text` is a single non-word character. Only real words should reach the caption composition.
+2. **If that also fails**, tell Andy the audio is too noisy for local transcription and suggest providing the words manually as an SRT/VTT file. Never fall back to a Whisper model or API.
+3. **Always clean the transcript** before building captions. Filter out `♪`/`�` tokens and entries whose `text` is a single non-word character. Only real words should reach the caption composition.
 
 ### Cleaning a transcript
 
@@ -101,51 +100,11 @@ var words = raw.filter(function (w) {
 });
 ```
 
-### When to use which model (decision tree)
-
-1. **Is this speech over silence/light background?** → `small.en` is fine
-2. **Is this speech over music, or music with vocals?** → Start with `medium.en`
-3. **Is this a produced music track (vocals + full instrumentation)?** → Start with `medium.en`, expect to need manual lyrics or an external API
-4. **Is this multilingual?** → Use `medium` or `large-v3` (no `.en` suffix)
-
-## Using External Transcription APIs
-
-For the best accuracy, use an external API and import the result:
-
-**OpenAI Whisper API** (recommended for quality):
-
-```bash
-# Generate with word timestamps, then import
-curl https://api.openai.com/v1/audio/transcriptions \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -F file=@audio.mp3 -F model=whisper-1 \
-  -F response_format=verbose_json \
-  -F "timestamp_granularities[]=word" \
-  -o transcript-openai.json
-
-npx hyperframes transcribe transcript-openai.json
-```
-
-**Groq Whisper API** (fast, free tier available):
-
-```bash
-curl https://api.groq.com/openai/v1/audio/transcriptions \
-  -H "Authorization: Bearer $GROQ_API_KEY" \
-  -F file=@audio.mp3 -F model=whisper-large-v3 \
-  -F response_format=verbose_json \
-  -F "timestamp_granularities[]=word" \
-  -o transcript-groq.json
-
-npx hyperframes transcribe transcript-groq.json
-```
-
 ## If No Transcript Exists
 
-1. Check the project root for `transcript.json`, `.srt`, or `.vtt` files
-2. If none found, run transcription — pick the starting model based on the content type:
-   - Speech/voiceover → `small.en`
-   - Music with vocals → `medium.en`
+1. Check the project folder for `transcript.json`, `.srt` or `.vtt` files.
+2. If none are found, transcribe:
    ```bash
-   npx hyperframes transcribe <audio-or-video-file> --model medium.en
+   node ../../scripts/transcribe.mjs <audio-or-video-file>
    ```
-3. **Read the transcript and run the quality check** (see above). If it fails, retry with a larger model or suggest manual lyrics.
+3. **Read the transcript and run the quality check** (see above). If it fails, retry with `--engine parakeet`, or ask for the words as an SRT/VTT.

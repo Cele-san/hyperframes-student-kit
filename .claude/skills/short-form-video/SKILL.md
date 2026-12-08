@@ -19,7 +19,7 @@ Short-form = 1080x1920 vertical, 10–30s, talking-head face + motion-graphic sc
 ## The playbook (high-level)
 
 1. **Audio is source of truth.** Edit audio FIRST (cut retakes, pauses). Save as `<name>-edit.mp4`. Measure exact duration with `ffprobe` — this is the composition's `data-duration`.
-2. **Transcribe the edited audio** with `npx hyperframes transcribe <edit>.mp4 --model small.en --json`, or if retiming an existing build with a `shift()` function in captions, keep the existing captions and just shift scene starts.
+2. **Transcribe the edited audio** with `node ../../scripts/transcribe.mjs assets/<edit>.mp4 --project assets` (OperatorOS Cohere → `assets/transcript.json`), or if retiming an existing build with a `shift()` function in captions, keep the existing captions and just shift scene starts.
 3. **Author scene boundaries in edited-time** — NEVER mix original-time and edited-time anchors in the same file. See "Audio-sync protocol" below.
 4. **Build the composition scaffold** (4 layers: ambient-bg, seam-treatment, captions, face) — see "Composition scaffold" below.
 5. **Author scenes with LOCAL offsets** relative to each scene's `data-start`. Each scene is its own sub-composition under `compositions/scene<N>-<label>.html`.
@@ -239,7 +239,7 @@ video-projects/<slug>/
 ├── assets/
 │   ├── <name>.mp4               (original recording)
 │   ├── <name>-edit.mp4          (edited — cuts removed — this is what the comp uses)
-│   ├── transcript.json          (whisper output)
+│   ├── transcript.json          (OperatorOS Cohere words, via scripts/transcribe.mjs)
 │   └── brand assets (logo, brand-tokens.css, background music)
 └── renders/
     ├── <slug>-v1-draft.mp4

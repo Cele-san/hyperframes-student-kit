@@ -2,11 +2,7 @@
 
 ## Language Rule (Non-Negotiable)
 
-**Never use `.en` models unless the user explicitly states the audio is English.** `.en` models TRANSLATE non-English audio into English instead of transcribing it.
-
-1. User says the language → `--model small --language <code>` (no `.en`)
-2. User says English → `--model small.en`
-3. Language unknown → `--model small` (no `.en`, no `--language`) — auto-detects
+Transcription runs through the OperatorOS entry point (`node ../../scripts/transcribe.mjs <file>`, tuned full Cohere), which is English in practice. If the audio is not English, stop and tell Andy. Do not fall back to a Whisper model.
 
 ---
 
@@ -21,7 +17,7 @@ Analyze spoken content to determine caption style. If user specifies a style, us
 ]
 ```
 
-For transcription commands, whisper models, external APIs, see [transcript-guide.md](transcript-guide.md).
+For transcription commands, engines and quality checks, see [transcript-guide.md](transcript-guide.md).
 
 ## Style Detection (When No Style Specified)
 
@@ -120,7 +116,7 @@ tl.seek(0);
 ## Further References
 
 - [dynamic-techniques.md](dynamic-techniques.md) — karaoke, clip-path reveals, slam words, scatter exits, elastic, 3D rotation
-- [transcript-guide.md](transcript-guide.md) — transcription commands, whisper models, external APIs
+- [transcript-guide.md](transcript-guide.md) — transcription commands (OperatorOS Cohere), import formats, quality checks
 - [css-patterns.md](css-patterns.md) — CSS+GSAP marker highlighting (deterministic, fully seekable)
 
 ## Constraints

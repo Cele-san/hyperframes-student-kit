@@ -47,7 +47,7 @@ In compositions:
 
 ```bash
 npx hyperframes tts script.txt --voice af_heart --output narration.wav
-npx hyperframes transcribe narration.wav  # → transcript.json with word-level timestamps
+node ../../scripts/transcribe.mjs narration.wav  # OperatorOS Cohere → transcript.json with word-level timestamps
 ```
 
 ## Requirements
