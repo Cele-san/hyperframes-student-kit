@@ -5,6 +5,8 @@ description: Create video compositions, animations, title cards, overlays, capti
 
 # HyperFrames
 
+> **House pacing default (Andy's fork).** Motion here is slow and eased unless Andy asks for faster. When this repo sits inside OperatorOS (`agentic-editor/hyperframes-editor`), read `../../_shared/motion/style-packs/frosted-depth/motion/pacing.md` before choosing durations or eases, and run `uv run ../../_shared/motion/style-packs/frosted-depth/qa/check_pacing.py <render>` on every render; that page wins over the durations and eases in this skill's examples. Outside OperatorOS, keep to its headline numbers: camera or world travel peaks at 0.78 screens/s, a travel move lasts at least 0.8 s (a hop of `d` screens needs `d × 2.4` s) and eases to a full stop at both ends on the quintic in-out `ease: u => u*u*u*(u*(6*u-15)+10)`, never `none`; the camera rests 0.38 s between moves, a label holds 0.9 s and a payoff line 1.3 s at full brightness.
+
 HTML is the source of truth for video. A composition is an HTML file with `data-*` attributes for timing, a GSAP timeline for animation, and CSS for appearance. The framework handles clip visibility, media playback, and timeline sync.
 
 ## Approach
