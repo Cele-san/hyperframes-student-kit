@@ -1,0 +1,11 @@
+<!doctype html><html><head><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+  <div id="card" class="clip" data-start="0" data-duration="3" data-track-index="1"></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const master = gsap.timeline({ paused: true });
+  master.from("#card", { y: 40, opacity: 0, duration: 0.6 }, 0.2);
+  window.__timelines["main"] = master;
+</script>
+</body></html>

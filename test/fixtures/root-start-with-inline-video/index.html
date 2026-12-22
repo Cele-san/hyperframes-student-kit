@@ -1,0 +1,14 @@
+<!doctype html><html><head><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>
+<!-- Canonical skill pattern: root data-start="0" plus a direct-child <video data-start>.
+     hyperframes lint exempts the composition root from video_nested_in_timed_element. -->
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920">
+  <video id="face-video" src="assets/face.mp4" muted playsinline data-start="0" data-duration="5" data-track-index="0"></video>
+  <audio id="face-audio" src="assets/face.mp4" data-start="0" data-duration="5" data-track-index="1"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: 5 }, 0);
+  window.__timelines["main"] = tl;
+</script>
+</body></html>
