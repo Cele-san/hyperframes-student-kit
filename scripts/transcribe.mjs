@@ -2,16 +2,16 @@
 // Transcribe with the OperatorOS entry point and write a HyperFrames transcript.json.
 //
 // HyperFrames' own `npx hyperframes transcribe <media>` runs whisper.cpp, whose
-// models are deleted on Andy's Mac (2026-12-08: "Keep Parakeet version 3 as a
-// backup and use Cohere full for everything"). This script runs
-// $OPERATOROS_ROOT/_shared/scripts/transcribe.py instead (tuned full Cohere by
-// default, Parakeet v3 with --engine parakeet), then converts its canonical JSON
+// models are deleted on Andy's Mac. This script runs
+// $OPERATOROS_ROOT/_shared/scripts/transcribe.py instead (tuned full Cohere). If
+// Cohere fails it stops; it never switches engine (Andy, 2026-12-26). Parakeet v3
+// runs only with --engine parakeet, when Andy picks it. Then it converts the JSON
 // ({segments:[{words:[{start,end,word}]}]}, word text with a leading space) into
 // the normalized word array HyperFrames reads: [{id, text, start, end}].
 //
 // Usage (from the video project folder, or pass --project):
 //   node ../../scripts/transcribe.mjs <media>                    # Cohere
-//   node ../../scripts/transcribe.mjs <media> --engine parakeet  # backup engine
+//   node ../../scripts/transcribe.mjs <media> --engine parakeet  # only when Andy picks it
 //   node ../../scripts/transcribe.mjs <canonical.json>           # convert only
 //   node ../../scripts/transcribe.mjs <media> --project video-projects/foo
 //
@@ -74,7 +74,8 @@ function runEntryPoint(media, outDir, engine) {
     fail(`OperatorOS transcribe entry point not found at ${script}. Set OPERATOROS_ROOT to the OperatorOS checkout.`);
   }
   const args = [script, media, "--output_dir", outDir];
-  if (engine) args.push("--engine", engine);
+  // --no-fallback keeps an older transcribe.py from moving to Parakeet.
+  args.push("--engine", engine ?? "cohere", ...(engine === "parakeet" ? [] : ["--no-fallback"]));
   const python = process.env.OPERATOROS_PYTHON || "python3";
   const r = spawnSync(python, args, { stdio: "inherit" });
   if (r.error) fail(`could not run ${python}: ${r.error.message}`);

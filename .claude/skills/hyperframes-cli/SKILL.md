@@ -78,11 +78,10 @@ npx hyperframes render --docker                       # byte-identical
 
 ## Transcription
 
-**Andy's fork (2026-12-08):** do not run `npx hyperframes transcribe <media>`; it uses whisper.cpp, whose models are deleted. Transcribe with the OperatorOS entry point (tuned full Cohere; Parakeet v3 backup) through the workspace script. It writes the HyperFrames `transcript.json` word array:
+**Andy's fork (2026-12-08):** do not run `npx hyperframes transcribe <media>`; it uses whisper.cpp, whose models are deleted. Transcribe with the OperatorOS entry point (tuned full Cohere; if it fails it stops, and you tell Andy) through the workspace script. It writes the HyperFrames `transcript.json` word array:
 
 ```bash
 node ../../scripts/transcribe.mjs video.mp4                    # → transcript.json (+ transcript-asr/)
-node ../../scripts/transcribe.mjs video.mp4 --engine parakeet  # backup engine
 npx hyperframes transcribe transcript.json  # optional: import it so caption HTML is patched
 npx hyperframes transcribe subtitles.srt    # import existing
 npx hyperframes transcribe subtitles.vtt
