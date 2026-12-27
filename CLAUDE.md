@@ -58,7 +58,7 @@ npx hyperframes catalog --type component         # browse 3 components
 npx hyperframes add <name>                       # install a catalog item into compositions/
 
 # Media pipeline
-node ../../scripts/transcribe.mjs <file>         # word-level transcript.json via OperatorOS (tuned full Cohere; --engine parakeet = backup)
+node ../../scripts/transcribe.mjs <file>         # word-level transcript.json via OperatorOS (tuned full Cohere; never switches engine by itself)
                                                  # never `npx hyperframes transcribe <media>` (whisper.cpp; models deleted 2026-12-08)
                                                  # `init --video/--audio` needs --skip-transcribe for the same reason
 npx hyperframes tts "text" --voice am_adam --output narration.wav   # on-device Kokoro-82M

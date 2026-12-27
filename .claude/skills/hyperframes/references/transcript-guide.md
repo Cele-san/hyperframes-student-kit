@@ -1,9 +1,9 @@
 # Transcript Guide
 
-> **Andy's fork (2026-12-08).** Transcription runs through OperatorOS's shared
+> **Andy's fork (2026-12-26).** Transcription runs through OperatorOS's shared
 > entry point, not `npx hyperframes transcribe <media>`. The HyperFrames CLI
 > transcribes with whisper.cpp, and its models are deleted on this Mac. Andy:
-> "Keep Parakeet version 3 as a backup and use Cohere full for everything."
+> use Cohere full for everything, and never switch engine by itself.
 > Never download a Whisper model, and never use a Whisper API as a fallback.
 
 ## How Transcripts Are Generated
@@ -16,7 +16,6 @@ then converts the result into the `transcript.json` word array HyperFrames reads
 ```bash
 cd video-projects/<project>
 node ../../scripts/transcribe.mjs assets/<file>.mp4                    # Cohere
-node ../../scripts/transcribe.mjs assets/<file>.mp4 --engine parakeet  # Parakeet v3 backup
 node ../../scripts/transcribe.mjs <stem>.json                          # convert an existing OperatorOS JSON
 ```
 
@@ -53,8 +52,8 @@ The CLI importer (`npx hyperframes transcribe <file>`) auto-detects and normaliz
 
 | Engine                      | How                      | Notes                                                                                   |
 | --------------------------- | ------------------------ | --------------------------------------------------------------------------------------- |
-| Cohere Transcribe (default) | no flag                  | Best word timing; English in practice. Falls back to Parakeet by itself if Cohere fails. |
-| Parakeet v3 (backup)        | `--engine parakeet`      | Looser word timing after pauses.                                                        |
+| Cohere Transcribe (default) | no flag                  | Best word timing; English in practice. If it fails it tries again, then stops: tell Andy.  |
+| Parakeet v3                 | `--engine parakeet`      | Only when Andy picks it for that file. Looser word timing after pauses.                 |
 
 - Neither engine gives word confidence or speaker labels.
 - Segments split at sentence ends.
@@ -79,11 +78,8 @@ After every transcription, **read the transcript and check for quality issues be
 
 **If more than 20% of entries are `♪`/`�` tokens, or the transcript contains obvious nonsense words, the transcription failed.** Do not proceed with the bad transcript. Instead:
 
-1. **Retry with the backup engine:**
-   ```bash
-   node ../../scripts/transcribe.mjs <file> --engine parakeet
-   ```
-2. **If that also fails**, tell Andy the audio is too noisy for local transcription and suggest providing the words manually as an SRT/VTT file. Never fall back to a Whisper model or API.
+1. **Check the audio.** Transcribe the voice-only track if there is one; music is the usual cause.
+2. **If it still fails**, tell Andy the audio is too noisy for local transcription and suggest providing the words manually as an SRT/VTT file. Never switch to Parakeet, a Whisper model or a Whisper API by yourself.
 3. **Always clean the transcript** before building captions. Filter out `♪`/`�` tokens and entries whose `text` is a single non-word character. Only real words should reach the caption composition.
 
 ### Cleaning a transcript
@@ -107,4 +103,4 @@ var words = raw.filter(function (w) {
    ```bash
    node ../../scripts/transcribe.mjs <audio-or-video-file>
    ```
-3. **Read the transcript and run the quality check** (see above). If it fails, retry with `--engine parakeet`, or ask for the words as an SRT/VTT.
+3. **Read the transcript and run the quality check** (see above). If it fails, tell Andy and ask for the words as an SRT/VTT.
